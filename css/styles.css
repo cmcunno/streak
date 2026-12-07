@@ -119,6 +119,7 @@ a { color: var(--accent); }
 .avatar.lg { width: 52px; height: 52px; border-radius: 16px; font-size: 1.2rem; }
 .divider { display: flex; align-items: center; gap: 12px; color: var(--faint); font-size: .8rem; margin: 22px 0 4px; }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.import-btn { width: 100%; margin-top: 10px; justify-content: center; }
 .privacy { font-size: .78rem; color: var(--faint); margin-top: 16px; display: flex; gap: 8px; }
 
 /* ---------- Dashboard ---------- */
