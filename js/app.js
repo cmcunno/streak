@@ -7,6 +7,7 @@ import a5 from './data/ao2/t5.js'; import a6 from './data/ao2/t6.js'; import a7 
 import b1 from './data/ao3/t1.js'; import b2 from './data/ao3/t2.js'; import b3 from './data/ao3/t3.js'; import b4 from './data/ao3/t4.js';
 import b5 from './data/ao3/t5.js'; import b6 from './data/ao3/t6.js'; import b7 from './data/ao3/t7.js'; import b8 from './data/ao3/t8.js';
 import { renderFigure, renderTable } from './diagrams.js';
+import { syncRows, readSync, mergeData } from './sync.js';
 
 // ---------------------------------------------------------------- Question bank
 const BANKS = { 1: [t1, t2, t3, t4, t5, t6, t7, t8], 2: [a1, a2, a3, a4, a5, a6, a7, a8], 3: [b1, b2, b3, b4, b5, b6, b7, b8] };
@@ -222,7 +223,10 @@ function viewWelcome() {
         </form>
         ${profiles.length ? `<div class="divider">or continue as</div><div class="profiles">${profiles.map(p => `
           <button class="profile-row" data-pid="${p.id}">${avatar(p)}<div><b>${esc(p.first)} ${esc(p.last)}</b><br><small class="muted">${p.group ? esc(p.group) + ' · ' : ''}last active ${fmtDate(p.lastSeen || p.created)}</small></div></button>`).join('')}</div>` : ''}
-        <p class="privacy"><span aria-hidden="true">🔒</span><span>Your progress is saved only in this browser on this device. Nothing is sent anywhere. You can download a report to share with your teacher.</span></p>
+        <div class="divider">used Streak on another device?</div>
+        <button class="btn ghost import-btn" id="importBtn" type="button">📂 Upload your progress file (CSV)</button>
+        <input type="file" id="importFile" accept=".csv,text/csv" hidden>
+        <p class="privacy"><span aria-hidden="true">🔒</span><span>Your progress is saved only in this browser on this device. Nothing is sent anywhere. To carry on somewhere else, save your progress file (CSV) when you finish and upload it on the next device. The same file is the report for your teacher.</span></p>
       </section>
     </div></div>`;
   $('#signin').addEventListener('submit', e => {
@@ -236,6 +240,7 @@ function viewWelcome() {
     Profiles.save(list); signIn(p.id);
   });
   $$('.profile-row').forEach(b => b.addEventListener('click', () => signIn(b.dataset.pid)));
+  bindImport(null);
 }
 function signIn(id) {
   const list = Profiles.all(), p = list.find(x => x.id === id); if (!p) return;
@@ -265,7 +270,7 @@ function viewHome() {
   const rec = recommendation();
   app().innerHTML = `<div class="shell view">
     <header class="topbar">${BRAND}
-      <div class="user-menu"><button class="btn sm ghost" id="toProgress">📈 <span>My progress</span></button><button class="btn sm ghost" id="switch" title="Switch student">Switch</button></div>
+      <div class="user-menu"><button class="btn sm ghost" id="saveProg" title="Download your progress file to continue on another device">💾 <span>Save progress</span></button><button class="btn sm ghost" id="toProgress">📈 <span>My progress</span></button><button class="btn sm ghost" id="switch" title="Switch student">Switch</button></div>
     </header>
     <section class="greet">${avatar(p, 'lg')}<div><span class="eyebrow">${greeting()}</span><h1>${esc(p.first)}, ready to revise?</h1></div></section>
     <div class="stats stagger">
@@ -319,6 +324,7 @@ function viewHome() {
   $$('[data-ao]').forEach(b => b.addEventListener('click', () => { state.ao = +b.dataset.ao; render(); }));
   $('#switch').addEventListener('click', signOut);
   $('#toProgress').addEventListener('click', () => go('progress'));
+  $('#saveProg').addEventListener('click', saveProgress);
 }
 
 // ---------- Setup modal
@@ -627,7 +633,8 @@ function viewProgress() {
         const bgc = { s: 'rgba(52,211,153,.16)', d: 'rgba(251,191,36,.16)', w: 'rgba(251,113,133,.16)', n: 'rgba(148,163,184,.06)' }[r];
         return `<button class="cell" data-sub="${s}" style="background:${bgc};text-align:left;cursor:pointer"><b>${s}</b><span>${S.t}</span><span class="badge ${r}" style="justify-self:start">${m ? m.p + '% · ' + m.n + ' ans' : 'Not assessed'}</span></button>`; }).join('')}</div></section>
     <section class="card pad" style="margin-top:14px"><div class="row"><div><span class="eyebrow">History</span><h2 style="font-size:1.2rem;margin-top:4px">Recent quizzes</h2></div><span class="spacer"></span>
-      ${d.attempts.length ? '<button class="btn sm" id="csvAll">⬇ Download full report, all AOs (CSV)</button>' : ''}</div>
+      <div class="row" style="gap:8px"><button class="btn sm" id="csvAll">⬇ Save progress file / full report (CSV)</button><button class="btn sm ghost" id="importBtn">📂 Upload progress file</button><input type="file" id="importFile" accept=".csv,text/csv" hidden></div></div>
+      <p class="muted" style="font-size:.8rem;margin-top:8px">Using more than one computer or tablet? Save your progress file at the end of each session and upload it on the next device. Results from both devices are combined, and nothing is counted twice.</p>
       ${attempts.length ? `<div class="table-scroll" style="margin-top:12px"><table class="hist"><thead><tr><th>Date</th><th>Quiz</th><th>Mode</th><th>Score</th><th>Time</th><th></th></tr></thead><tbody>
         ${attempts.slice(0, 30).map(a => `<tr><td>${fmtDate(a.ts)}</td><td>${esc(a.title)}</td><td>${a.mode === 'practice' ? 'Practice' : 'Test'}</td><td><span class="badge ${rate(pct(a.correct, a.n))}">${pct(a.correct, a.n)}%</span> <span class="muted">${a.correct}/${a.n}</span></td><td>${fmtTime(a.secs)}</td><td><button class="btn sm ghost" data-att="${a.id}">View</button></td></tr>`).join('')}
       </tbody></table></div>` : '<p class="muted" style="margin-top:10px">No quizzes yet.</p>'}
@@ -639,14 +646,15 @@ function viewProgress() {
   $$('[data-sub]').forEach(b => b.addEventListener('click', () => startQuiz({ kind: 'sub', sub: b.dataset.sub, n: 10, mode: 'practice' })));
   $$('[data-att]').forEach(b => b.addEventListener('click', () => { state.result = d.attempts.find(a => a.id === b.dataset.att); go('results'); }));
   $$('[data-pao]').forEach(b => b.addEventListener('click', () => { state.ao = +b.dataset.pao; render(); }));
-  $('#csvAll') && $('#csvAll').addEventListener('click', () => downloadCSV(d.attempts, `streak-${p.first}-${p.last}-all.csv`));
+  $('#csvAll').addEventListener('click', saveProgress);
+  bindImport(p.id);
   $('#reset').addEventListener('click', () => modal(`<span class="eyebrow">Reset progress</span><h2>Delete all of ${esc(p.first)}'s results?</h2><p class="muted">This permanently removes quiz history and mastery data from this device. It cannot be undone.</p>
     <div class="row" style="margin-top:22px"><button class="btn ghost" id="no">Cancel</button><span class="spacer"></span><button class="btn" id="yes" style="border-color:var(--bad);color:var(--bad)">Delete everything</button></div>`,
     (w, close) => { $('#no', w).addEventListener('click', close); $('#yes', w).addEventListener('click', () => { state.data = emptyData(); Data.save(p.id, state.data); close(); toast('Progress reset'); render(); }); }));
 }
 
 // ---------- CSV export (for teachers)
-function downloadCSV(attempts, name) {
+async function downloadCSV(attempts, name) {
   const p = state.profile, q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [['Student', 'Group', 'Date', 'AO', 'Quiz', 'Mode', 'Spec ref', 'Sub-topic', 'Correct', 'Questions', 'Percent', 'Rating'].map(q).join(',')];
   attempts.forEach(a => {
@@ -656,11 +664,54 @@ function downloadCSV(attempts, name) {
     if (aoOf(a) > 1) AO_SKILLS(aoOf(a)).forEach(k => { const its = a.items.filter(i => (i.k || (BY_ID[i.qid] || {}).k) === k); if (its.length) { const c = its.reduce((s, i) => s + i.c, 0); lines.push([p.first + ' ' + p.last, p.group, date, A, a.title, a.mode, 'SKILL', SKILLS[k].n, c, its.length, pct(c, its.length), RATE_LABEL[rate(pct(c, its.length))]].map(q).join(',')); } });
     analyse(a).forEach(r => lines.push([p.first + ' ' + p.last, p.group, date, A, a.title, a.mode, r.s, subTitle(r.s), r.c, r.n, r.p, RATE_LABEL[r.r]].map(q).join(',')));
   });
+  try { lines.push(...await syncRows(p, state.data)); } catch { toast('Progress data could not be added to the file'); }
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob), aEl = document.createElement('a');
   aEl.href = url; aEl.download = name.replace(/[^\w.-]+/g, '_'); document.body.appendChild(aEl); aEl.click(); aEl.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast('Report downloaded');
+}
+function saveProgress() {
+  const p = state.profile;
+  downloadCSV(state.data.attempts, `streak-${p.first}-${p.last}-progress-${today()}.csv`);
+}
+
+// ---------- Import a progress file (continue on another device)
+function bindImport(targetId) {
+  const btn = $('#importBtn'), input = $('#importFile');
+  if (!btn || !input) return;
+  btn.addEventListener('click', () => input.click());
+  input.addEventListener('change', async () => {
+    const file = input.files && input.files[0]; input.value = '';
+    if (!file) return;
+    if (file.size > 20e6) { toast('That file is too large to be a Streak progress file'); return; }
+    let imp;
+    try { imp = await readSync(await file.text()); }
+    catch (e) { modal(`<span class="eyebrow">Upload progress</span><h2>That file could not be imported</h2><p class="muted">${esc(e.message)}</p><div class="row" style="margin-top:22px"><span class="spacer"></span><button class="btn primary" id="ok">OK</button></div>`, (w, close) => $('#ok', w).addEventListener('click', close)); return; }
+    const same = x => x.first.toLowerCase() === imp.profile.first.toLowerCase() && x.last.toLowerCase() === imp.profile.last.toLowerCase();
+    if (targetId) {
+      const cur = Profiles.all().find(x => x.id === targetId);
+      if (cur && !same(cur)) {
+        return modal(`<span class="eyebrow">Upload progress</span><h2>This file belongs to ${esc(imp.profile.first)} ${esc(imp.profile.last)}</h2><p class="muted">You are signed in as ${esc(cur.first)} ${esc(cur.last)}. Add ${esc(imp.profile.first)}'s results to this profile anyway?</p>
+          <div class="row" style="margin-top:22px"><button class="btn ghost" id="no">Cancel</button><span class="spacer"></span><button class="btn primary" id="yes">Add the results</button></div>`,
+          (w, close) => { $('#no', w).addEventListener('click', close); $('#yes', w).addEventListener('click', () => { close(); applyImport(targetId, imp); }); });
+      }
+      return applyImport(targetId, imp);
+    }
+    const list = Profiles.all();
+    let p = list.find(same);
+    if (!p) { p = { id: uid(), ...imp.profile }; list.push(p); Profiles.save(list); }
+    else if (!p.group && imp.profile.group) { p.group = imp.profile.group; Profiles.save(list); }
+    applyImport(p.id, imp);
+  });
+}
+function applyImport(pid, imp) {
+  const { merged, addedAttempts, addedAnswers } = mergeData(Data.load(pid), imp.data);
+  Data.save(pid, merged);
+  const when = imp.exported ? ` saved ${fmtDate(imp.exported)}` : '';
+  if (state.profile && state.profile.id === pid) { state.data = merged; render(); }
+  else signIn(pid);
+  toast(addedAttempts || addedAnswers ? `Progress file${when} imported: ${addedAttempts} quiz${addedAttempts === 1 ? '' : 'zes'} added` : 'Already up to date: everything in that file is already on this device');
 }
 
 // ---------------------------------------------------------------- Keyboard

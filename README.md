@@ -25,6 +25,8 @@ It's a static site with no build step and no server. Open `index.html` through a
 
 Data is stored only in the browser's `localStorage` on that device.
 
+**Using more than one device.** Every CSV report also carries the student's full progress (compressed, in rows marked `STREAK-SYNC` at the end of the file). Students save it with **💾 Save progress** on the dashboard or progress page, then upload it with **📂 Upload your progress file** on the welcome screen or progress page of another device. Results are merged, never overwritten: uploading the same file twice adds nothing, and work done on both devices is combined. Logic lives in `js/sync.js`. Reports made before this feature cannot be imported.
+
 ## Structure
 
 ```
