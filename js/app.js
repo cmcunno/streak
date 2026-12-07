@@ -1,29 +1,36 @@
-// Streak — AQA A-level Biology (7402) AO1/AO2 practice & diagnostic app.
+// Streak — AQA A-level Biology (7402) AO1/AO2/AO3 practice & diagnostic app.
 import { TOPICS, SUBTOPICS } from './data/spec.js';
 import t1 from './data/t1.js'; import t2 from './data/t2.js'; import t3 from './data/t3.js'; import t4 from './data/t4.js';
 import t5 from './data/t5.js'; import t6 from './data/t6.js'; import t7 from './data/t7.js'; import t8 from './data/t8.js';
 import a1 from './data/ao2/t1.js'; import a2 from './data/ao2/t2.js'; import a3 from './data/ao2/t3.js'; import a4 from './data/ao2/t4.js';
 import a5 from './data/ao2/t5.js'; import a6 from './data/ao2/t6.js'; import a7 from './data/ao2/t7.js'; import a8 from './data/ao2/t8.js';
+import b1 from './data/ao3/t1.js'; import b2 from './data/ao3/t2.js'; import b3 from './data/ao3/t3.js'; import b4 from './data/ao3/t4.js';
+import b5 from './data/ao3/t5.js'; import b6 from './data/ao3/t6.js'; import b7 from './data/ao3/t7.js'; import b8 from './data/ao3/t8.js';
 import { renderFigure, renderTable } from './diagrams.js';
 
 // ---------------------------------------------------------------- Question bank
-const BANKS = { 1: [t1, t2, t3, t4, t5, t6, t7, t8], 2: [a1, a2, a3, a4, a5, a6, a7, a8] };
+const BANKS = { 1: [t1, t2, t3, t4, t5, t6, t7, t8], 2: [a1, a2, a3, a4, a5, a6, a7, a8], 3: [b1, b2, b3, b4, b5, b6, b7, b8] };
 const BANK = [];
 BANKS[1].forEach((arr, ti) => arr.forEach((q, i) => BANK.push({ ...q, id: `${ti + 1}-${i + 1}`, topic: ti + 1, ao: 1 })));
-BANKS[2].forEach((arr, ti) => arr.forEach((q, i) => BANK.push({ ...q, id: `ao2-${ti + 1}-${i + 1}`, topic: ti + 1, ao: 2 })));
-const LIVE_AO = [1, 2];
+[2, 3].forEach(ao => BANKS[ao].forEach((arr, ti) => arr.forEach((q, i) => BANK.push({ ...q, id: `ao${ao}-${ti + 1}-${i + 1}`, topic: ti + 1, ao }))));
+const LIVE_AO = [1, 2, 3];
 const AO_INFO = {
   1: { name: 'Knowledge & understanding', short: 'Knowledge' },
   2: { name: 'Application', short: 'Application' },
   3: { name: 'Analysis & evaluation', short: 'Analysis' }
 };
-// AO2 skill tags: each AO2 question is tagged with the type of application it tests
+// Skill tags: each AO2 and AO3 question is tagged with the type of skill it tests
 const SKILLS = {
-  data: { n: 'Data, graphs & tables', ico: '📊', tip: 'Describe the trend first, quote figures with units, and pick out key points such as peaks, plateaus and where lines cross. Then explain using biology. Do not say a correlation proves a cause.' },
-  calc: { n: 'Calculations', ico: '🧮', tip: 'Write the formula first and convert units (µm/mm/m, ms/s) before you substitute. Check that the answer has a sensible size, and give the units and suitable significant figures. Practise percentage change, rates, magnification, Hardy–Weinberg and χ².' },
-  context: { n: 'Unfamiliar contexts', ico: '🧭', tip: 'Ask which spec idea the scenario is really about (for example "a drug blocks a channel" is about membrane transport or synapses). Name the structure or process, then link cause → effect step by step.' },
-  predict: { n: 'Predictions & explanations', ico: '🔮', tip: 'State the direction of the change (increase or decrease) and then give the mechanism. Follow the chain: what changes first, what that affects, and the final outcome. Avoid one-word answers.' }
+  data: { ao: 2, n: 'Data, graphs & tables', ico: '📊', tip: 'Describe the trend first, quote figures with units, and pick out key points such as peaks, plateaus and where lines cross. Then explain using biology. Do not say a correlation proves a cause.' },
+  calc: { ao: 2, n: 'Calculations', ico: '🧮', tip: 'Write the formula first and convert units (µm/mm/m, ms/s) before you substitute. Check that the answer has a sensible size, and give the units and suitable significant figures. Practise percentage change, rates, magnification, Hardy–Weinberg and χ².' },
+  context: { ao: 2, n: 'Unfamiliar contexts', ico: '🧭', tip: 'Ask which spec idea the scenario is really about (for example "a drug blocks a channel" is about membrane transport or synapses). Name the structure or process, then link cause → effect step by step.' },
+  predict: { ao: 2, n: 'Predictions & explanations', ico: '🔮', tip: 'State the direction of the change (increase or decrease) and then give the mechanism. Follow the chain: what changes first, what that affects, and the final outcome. Avoid one-word answers.' },
+  interpret: { ao: 3, n: 'Analysing & interpreting data', ico: '🔍', tip: 'Read the axes, units and scale before anything else. Describe what the data actually show (trend, magnitude, where it levels off), compare groups using figures, and check whether error bars or SDs overlap before you call a difference real.' },
+  eval: { ao: 3, n: 'Evaluating evidence & conclusions', ico: '⚖️', tip: 'Ask: is it a correlation or a controlled experiment? What confounding variables could explain it? How big and representative was the sample? Was it repeated? Has the conclusion gone beyond the data (e.g. extrapolating from mice or plants to humans)?' },
+  design: { ao: 3, n: 'Experimental design', ico: '🧪', tip: 'Name the independent, dependent and control variables, and say how each control variable is kept constant. Include a suitable control group, repeats, a sensible range and interval, and a quantitative method of measurement. Think about ethics and safety.' },
+  stats: { ao: 3, n: 'Statistics', ico: '📐', tip: 'Choose the test from the question: compare means → t-test; observed vs expected categories → χ²; relationship between two variables → correlation. State the null hypothesis, compare the value with the critical value at p = 0.05, and remember a test never "proves" anything.' }
 };
+const AO_SKILLS = ao => Object.keys(SKILLS).filter(k => SKILLS[k].ao === ao);
 const BY_ID = Object.fromEntries(BANK.map(q => [q.id, q]));
 const topicOf = id => TOPICS[id - 1];
 const subTitle = s => (SUBTOPICS[s] ? SUBTOPICS[s].t : s);
@@ -159,7 +166,7 @@ function quizTitle(cfg) {
   return {
     topic: () => `${topicOf(cfg.topic).code} ${topicOf(cfg.topic).title}`,
     sub: () => `${cfg.sub} ${subTitle(cfg.sub)}`,
-    skill: () => `AO2 skill: ${SKILLS[cfg.skill].n}`,
+    skill: () => `AO${SKILLS[cfg.skill].ao} skill: ${SKILLS[cfg.skill].n}`,
     retry: () => 'Retry: questions you got wrong',
     weak: () => `Target my AO${cfg.ao || state.ao} weaknesses`,
     mixed: () => `Mixed AO${cfg.ao || state.ao} challenge`,
@@ -193,12 +200,12 @@ function viewWelcome() {
     <div class="welcome">
       <section class="hero stagger">
         ${BRAND}
-        <h1>Master the <span class="grad-text">knowledge</span> and apply it to any context.</h1>
-        <p class="lead">Year 13 practice for AQA A-level Biology: 800 questions across all eight topics. AO1 tests knowledge; AO2 uses exam-style scenarios, graphs, tables and calculations. After each quiz you get a strengths-and-weaknesses report and a revision plan for the areas you need to work on.</p>
+        <h1>Know it. Apply it. <span class="grad-text">Evaluate it.</span></h1>
+        <p class="lead">Year 13 practice for AQA A-level Biology: 1200 questions across all eight topics and all three assessment objectives. AO1 tests knowledge; AO2 uses exam-style scenarios and calculations; AO3 uses classic and modern experiments to test how you analyse data, evaluate conclusions and design investigations. After each quiz you get a strengths-and-weaknesses report and a revision plan for the areas you need to work on.</p>
         <div class="ao-pills">
           <div class="ao-pill live"><b>AO1</b>Knowledge &amp; understanding</div>
           <div class="ao-pill live"><b>AO2</b>Application</div>
-          <div class="ao-pill soon"><b>AO3</b>Analysis &amp; evaluation · coming soon</div>
+          <div class="ao-pill live"><b>AO3</b>Analysis &amp; evaluation</div>
         </div>
       </section>
       <section class="card pad signin view">
@@ -242,13 +249,13 @@ function signOut() { Profiles.setCurrent(null); state.profile = null; state.data
 function greeting() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
 function recommendation() {
   const ao = state.ao;
-  if (!ATTEMPTS().length) return { ico: '🧭', title: `Start with a 16-question AO${ao} diagnostic`, text: ao === 2 ? 'Two exam-style application questions from every topic give a first picture of how well you apply your knowledge to data and new contexts.' : 'Two questions from every topic give us a first picture of your AO1 strengths and weaknesses.', cfg: { kind: 'diag', n: 16, mode: 'practice' }, cta: 'Start diagnostic' };
+  if (!ATTEMPTS().length) return { ico: '🧭', title: `Start with a 16-question AO${ao} diagnostic`, text: ao === 3 ? 'Two experiment-based questions from every topic give a first picture of how well you analyse data, evaluate evidence and design investigations.' : ao === 2 ? 'Two exam-style application questions from every topic give a first picture of how well you apply your knowledge to data and new contexts.' : 'Two questions from every topic give us a first picture of your AO1 strengths and weaknesses.', cfg: { kind: 'diag', n: 16, mode: 'practice' }, cta: 'Start diagnostic' };
   const ranked = TOPICS.map(t => ({ t, m: topicMastery(t.id) }));
   const weakest = ranked.filter(x => x.m && x.m.p < STRONG).sort((a, b) => a.m.p - b.m.p)[0];
   if (weakest) return { ico: '🎯', title: `Strengthen ${weakest.t.code} ${weakest.t.short}`, text: `Your recent accuracy here is ${weakest.m.p}%. A focused 10-question set will target the questions you have not seen yet or got wrong.`, cfg: { kind: 'topic', topic: weakest.t.id, n: 10, mode: 'practice' }, cta: 'Practise now' };
   const untried = ranked.find(x => !x.m);
   if (untried) return { ico: '🧪', title: `Try ${untried.t.code} ${untried.t.short}`, text: 'You have not attempted this topic yet. Find out where you stand.', cfg: { kind: 'topic', topic: untried.t.id, n: 10, mode: 'practice' }, cta: 'Start topic' };
-  return { ico: '🔥', title: 'You are secure across all topics. Keep your streak going.', text: ao === 2 ? 'A mixed test-mode challenge checks that you can apply your knowledge to data and new contexts from any topic.' : 'A mixed test-mode challenge checks that you can recall knowledge from any topic.', cfg: { kind: 'mixed', n: 24, mode: 'test' }, cta: 'Take the challenge' };
+  return { ico: '🔥', title: 'You are secure across all topics. Keep your streak going.', text: ao === 3 ? 'A mixed test-mode challenge checks that you can interpret and evaluate experimental evidence from any topic.' : ao === 2 ? 'A mixed test-mode challenge checks that you can apply your knowledge to data and new contexts from any topic.' : 'A mixed test-mode challenge checks that you can recall knowledge from any topic.', cfg: { kind: 'mixed', n: 24, mode: 'test' }, cta: 'Take the challenge' };
 }
 function viewHome() {
   setBg('home');
@@ -280,6 +287,7 @@ function viewHome() {
   } else {
     body.innerHTML = `
       <div class="card rec view"><div class="ico">${rec.ico}</div><div><span class="eyebrow">Recommended for you</span><h3>${rec.title}</h3><p class="muted">${rec.text}</p></div><button class="btn primary" id="recGo">${rec.cta}</button></div>
+      ${state.ao === 3 ? `<p class="muted ao-intro" style="margin-top:14px">AO3 questions are built around real experiments (from Meselson–Stahl and Hershey–Chase to vaccine trials and field surveys) and the kind of data you meet in the exam: error bars, standard deviations, χ², t-tests and correlations. Expect them to be hard: often more than one answer looks reasonable, and you have to choose the one the evidence best supports.</p>` : ''}
       ${state.ao === 2 ? `<p class="muted ao-intro" style="margin-top:14px">AO2 questions set biology in exam-style scenarios: experimental data, graphs, clinical cases and calculations. The wrong answers are chosen to be convincing, so you need to apply your knowledge, not just recognise it.</p>` : ''}
       <div class="section-head"><div><span class="eyebrow">AO${state.ao} · ${esc(AO_INFO[state.ao].name)}</span><h2>Topics</h2></div><span class="muted" style="font-size:.85rem">50 questions per topic</span></div>
       <div class="topics stagger">${TOPICS.map(t => {
@@ -295,9 +303,9 @@ function viewHome() {
         <button class="card mode" data-mode="mixed"><div class="ico">🧬</div><div><h3>Mixed AO${state.ao} challenge</h3><p class="muted">Questions from all eight topics, balanced evenly. Good for interleaved retrieval practice.</p></div></button>
         <button class="card mode" data-mode="diag"><div class="ico">🧭</div><div><h3>Diagnostic check</h3><p class="muted">Two questions from every topic. Quick to do, and it shows where to focus.</p></div></button>
       </div>
-      ${state.ao === 2 ? `<div class="section-head"><div><span class="eyebrow">AO2 skills</span><h2>Practise by skill</h2></div><span class="muted" style="font-size:.85rem">Drawn from all eight topics</span></div>
-      <div class="modes stagger">${Object.entries(SKILLS).map(([k, S]) => { const L2 = LOG().filter(x => x.k === k), m = L2.length ? pct(L2.reduce((a, x) => a + x.c, 0), L2.length) : null;
-        return `<button class="card mode" data-skill="${k}"><div class="ico">${S.ico}</div><div><h3>${S.n}</h3><p class="muted">${AO_BANK(2).filter(q => q.k === k).length} questions · ${m === null ? 'Not started' : `${RATE_LABEL[rate(m)]} · ${m}%`}</p></div></button>`; }).join('')}</div>` : ''}`;
+      ${state.ao > 1 ? `<div class="section-head"><div><span class="eyebrow">AO${state.ao} skills</span><h2>Practise by skill</h2></div><span class="muted" style="font-size:.85rem">Drawn from all eight topics</span></div>
+      <div class="modes stagger">${AO_SKILLS(state.ao).map(k => [k, SKILLS[k]]).map(([k, S]) => { const L2 = LOG().filter(x => x.k === k), m = L2.length ? pct(L2.reduce((a, x) => a + x.c, 0), L2.length) : null;
+        return `<button class="card mode" data-skill="${k}"><div class="ico">${S.ico}</div><div><h3>${S.n}</h3><p class="muted">${AO_BANK(state.ao).filter(q => q.k === k).length} questions · ${m === null ? 'Not started' : `${RATE_LABEL[rate(m)]} · ${m}%`}</p></div></button>`; }).join('')}</div>` : ''}`;
     $$('[data-skill]').forEach(b => b.addEventListener('click', () => setupModal({ kind: 'skill', skill: b.dataset.skill })));
     $('#recGo').addEventListener('click', () => startQuiz(rec.cfg));
     $$('.topic').forEach(b => b.addEventListener('click', () => setupModal({ kind: 'topic', topic: +b.dataset.topic })));
@@ -485,6 +493,12 @@ function analyse(a) {
     .sort((x, y) => x.p - y.p || y.n - x.n);
 }
 function headline(p, ao = 1) {
+  if (ao === 3) {
+    if (p >= 90) return ['Outstanding scientific judgement', 'You analysed and evaluated experimental evidence like an examiner. Try test mode, or move on to a new topic.'];
+    if (p >= STRONG) return ['Sound analysis and evaluation', 'A strong performance on demanding questions. Use the skill breakdown to sharpen the last few gaps.'];
+    if (p >= DEVELOPING) return ['Developing evaluation skills', 'You can often interpret the data, but some judgements slip. The skill tips below show how examiners expect you to reason.'];
+    return ['Let\'s build your evaluation toolkit', 'AO3 is the hardest objective. Work through the skill tips, secure the AO1 points for the flagged sub-topics, and then retry.'];
+  }
   if (ao === 2) {
     if (p >= 90) return ['Outstanding application', 'You applied your knowledge to unfamiliar data and contexts with confidence. Try test mode, or move on to a new topic.'];
     if (p >= STRONG) return ['Confident application', 'A strong performance. Look at the skill breakdown and the few gaps flagged below.'];
@@ -501,7 +515,7 @@ function viewResults() {
   const a = state.result, p = pct(a.correct, a.n), rows = analyse(a), ao = aoOf(a);
   state.ao = ao;
   const [h1, sub] = headline(p, ao);
-  const skillRows = ao === 2 ? Object.keys(SKILLS).map(k => { const its = a.items.filter(i => (i.k || (BY_ID[i.qid] || {}).k) === k); if (!its.length) return null; const c = its.reduce((s, i) => s + i.c, 0), pp = pct(c, its.length); return { k, c, n: its.length, p: pp, r: rate(pp) }; }).filter(Boolean) : [];
+  const skillRows = ao > 1 ? AO_SKILLS(ao).map(k => { const its = a.items.filter(i => (i.k || (BY_ID[i.qid] || {}).k) === k); if (!its.length) return null; const c = its.reduce((s, i) => s + i.c, 0), pp = pct(c, its.length); return { k, c, n: its.length, p: pp, r: rate(pp) }; }).filter(Boolean) : [];
   const strengths = rows.filter(r => r.r === 's').sort((x, y) => y.p - x.p);
   const needs = rows.filter(r => r.r !== 's');
   const wrongIds = a.items.filter(i => !i.c).map(i => i.qid);
@@ -526,12 +540,12 @@ function viewResults() {
     ${topicRows ? `<section class="card pad" style="margin-top:14px"><span class="eyebrow">By topic</span><h2 style="font-size:1.25rem;margin-top:4px">Topic breakdown</h2>
       <div class="sw-list">${topicRows.map(x => { const pp = pct(x.c, x.n), r = rate(pp); return `<div class="sw"><div class="name"><small>${x.t.code}</small>${x.t.title}</div><span class="badge ${r}">${pp}% · ${x.c}/${x.n}</span><div class="bar"><i data-w="${pp}" style="background:${barCol(r)}"></i></div></div>`; }).join('')}</div></section>` : ''}
 
-    ${skillRows.length ? `<section class="card pad" style="margin-top:14px"><span class="eyebrow">By AO2 skill</span><h2 style="font-size:1.25rem;margin-top:4px">How you apply your knowledge</h2>
+    ${skillRows.length ? `<section class="card pad" style="margin-top:14px"><span class="eyebrow">By AO${ao} skill</span><h2 style="font-size:1.25rem;margin-top:4px">${ao === 3 ? 'How you analyse and evaluate' : 'How you apply your knowledge'}</h2>
       <div class="sw-list">${skillRows.map(x => `<div class="sw"><div class="name"><small>${SKILLS[x.k].ico}</small>${SKILLS[x.k].n}</div><span class="badge ${x.r}">${x.p}% · ${x.c}/${x.n}</span><div class="bar"><i data-w="${x.p}" style="background:${barCol(x.r)}"></i></div></div>`).join('')}</div>
       ${skillRows.filter(x => x.r !== 's').map(x => `<div class="task" style="margin-top:12px"><span aria-hidden="true">${SKILLS[x.k].ico}</span><span><b>${SKILLS[x.k].n}:</b> ${SKILLS[x.k].tip} <button class="btn sm no-print" data-skill="${x.k}" style="margin-left:6px">Practise this skill →</button></span></div>`).join('')}</section>` : ''}
 
     <div class="grid-2" style="margin-top:14px">
-      <section class="card pad"><span class="eyebrow" style="color:var(--good)">Strengths</span><h2 style="font-size:1.25rem;margin-top:4px">${ao === 2 ? 'What you apply securely' : 'What you know securely'}</h2>
+      <section class="card pad"><span class="eyebrow" style="color:var(--good)">Strengths</span><h2 style="font-size:1.25rem;margin-top:4px">${ao === 3 ? 'Where your judgement is secure' : ao === 2 ? 'What you apply securely' : 'What you know securely'}</h2>
         ${strengths.length ? `<div class="sw-list">${strengths.map(r => swRow(r, barCol)).join('')}</div>` : `<p class="muted" style="margin-top:12px">No sub-topics reached ${STRONG}% this time. Use the revision plan, then retry.</p>`}</section>
       <section class="card pad"><span class="eyebrow" style="color:var(--bad)">Weaknesses &amp; developing areas</span><h2 style="font-size:1.25rem;margin-top:4px">Where marks are being lost</h2>
         ${needs.length ? `<div class="sw-list">${needs.map(r => swRow(r, barCol)).join('')}</div>` : `<p class="muted" style="margin-top:12px">Nothing flagged: every sub-topic tested was a strength. 🎉</p>`}</section>
@@ -539,7 +553,7 @@ function viewResults() {
     <p class="legend"><span><span class="badge s">Strength</span> ≥ ${STRONG}%</span><span><span class="badge d">Developing</span> ${DEVELOPING}–${STRONG - 1}%</span><span><span class="badge w">Weakness</span> &lt; ${DEVELOPING}%</span><span>Sub-topics with only one question are less reliable evidence. Use “Practise this sub-topic” to confirm.</span></p>
 
     ${needs.length ? `<section style="margin-top:26px"><span class="eyebrow">Personalised for ${esc(state.profile.first)}</span><h2 style="font-size:1.35rem;margin-top:4px">Your targeted revision plan</h2>
-      <p class="muted" style="margin-top:4px">Prioritised from weakest first. For each sub-topic, revise the key AO1 points, do the active task, then practise again.${ao === 2 ? ' Application questions need secure knowledge first, so check these points before you retry.' : ''}</p>
+      <p class="muted" style="margin-top:4px">Prioritised from weakest first. For each sub-topic, revise the key AO1 points, do the active task, then practise again.${ao > 1 ? ` AO${ao} questions need secure knowledge first, so check these points before you retry.` : ''}</p>
       <div class="plan">${needs.map((r, i) => { const S = SUBTOPICS[r.s] || { t: r.s, k: [], task: '' }; return `
         <article class="card plan-item ${r.r === 'd' ? 'dev' : ''}">
           <div class="row"><span class="chip">${i + 1}</span><h3 style="margin:0">${r.s} ${S.t}</h3><span class="spacer"></span><span class="badge ${r.r}">${RATE_LABEL[r.r]} · ${r.c}/${r.n}</span></div>
@@ -613,7 +627,7 @@ function viewProgress() {
         const bgc = { s: 'rgba(52,211,153,.16)', d: 'rgba(251,191,36,.16)', w: 'rgba(251,113,133,.16)', n: 'rgba(148,163,184,.06)' }[r];
         return `<button class="cell" data-sub="${s}" style="background:${bgc};text-align:left;cursor:pointer"><b>${s}</b><span>${S.t}</span><span class="badge ${r}" style="justify-self:start">${m ? m.p + '% · ' + m.n + ' ans' : 'Not assessed'}</span></button>`; }).join('')}</div></section>
     <section class="card pad" style="margin-top:14px"><div class="row"><div><span class="eyebrow">History</span><h2 style="font-size:1.2rem;margin-top:4px">Recent quizzes</h2></div><span class="spacer"></span>
-      ${d.attempts.length ? '<button class="btn sm" id="csvAll">⬇ Download full report, AO1 + AO2 (CSV)</button>' : ''}</div>
+      ${d.attempts.length ? '<button class="btn sm" id="csvAll">⬇ Download full report, all AOs (CSV)</button>' : ''}</div>
       ${attempts.length ? `<div class="table-scroll" style="margin-top:12px"><table class="hist"><thead><tr><th>Date</th><th>Quiz</th><th>Mode</th><th>Score</th><th>Time</th><th></th></tr></thead><tbody>
         ${attempts.slice(0, 30).map(a => `<tr><td>${fmtDate(a.ts)}</td><td>${esc(a.title)}</td><td>${a.mode === 'practice' ? 'Practice' : 'Test'}</td><td><span class="badge ${rate(pct(a.correct, a.n))}">${pct(a.correct, a.n)}%</span> <span class="muted">${a.correct}/${a.n}</span></td><td>${fmtTime(a.secs)}</td><td><button class="btn sm ghost" data-att="${a.id}">View</button></td></tr>`).join('')}
       </tbody></table></div>` : '<p class="muted" style="margin-top:10px">No quizzes yet.</p>'}
@@ -639,7 +653,7 @@ function downloadCSV(attempts, name) {
     const date = new Date(a.ts).toISOString().replace('T', ' ').slice(0, 16);
     const A = 'AO' + aoOf(a);
     lines.push([p.first + ' ' + p.last, p.group, date, A, a.title, a.mode, 'ALL', 'Overall', a.correct, a.n, pct(a.correct, a.n), RATE_LABEL[rate(pct(a.correct, a.n))]].map(q).join(','));
-    if (aoOf(a) === 2) Object.keys(SKILLS).forEach(k => { const its = a.items.filter(i => (i.k || (BY_ID[i.qid] || {}).k) === k); if (its.length) { const c = its.reduce((s, i) => s + i.c, 0); lines.push([p.first + ' ' + p.last, p.group, date, A, a.title, a.mode, 'SKILL', SKILLS[k].n, c, its.length, pct(c, its.length), RATE_LABEL[rate(pct(c, its.length))]].map(q).join(',')); } });
+    if (aoOf(a) > 1) AO_SKILLS(aoOf(a)).forEach(k => { const its = a.items.filter(i => (i.k || (BY_ID[i.qid] || {}).k) === k); if (its.length) { const c = its.reduce((s, i) => s + i.c, 0); lines.push([p.first + ' ' + p.last, p.group, date, A, a.title, a.mode, 'SKILL', SKILLS[k].n, c, its.length, pct(c, its.length), RATE_LABEL[rate(pct(c, its.length))]].map(q).join(',')); } });
     analyse(a).forEach(r => lines.push([p.first + ' ' + p.last, p.group, date, A, a.title, a.mode, r.s, subTitle(r.s), r.c, r.n, r.p, RATE_LABEL[r.r]].map(q).join(',')));
   });
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
