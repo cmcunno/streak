@@ -220,7 +220,7 @@ function sarcomere() {
 const STATIC = {
   alphaGlucose: () => glucose(true),
   betaGlucose: () => glucose(false),
-  aminoAcid, phospholipid, nucleotide, prokaryote, anaphase, membrane, antibody, heart, synapse, sarcomere
+  aminoAcid, phospholipid, nucleotide, prokaryote, anaphase, membrane, antibody, heart, synapse, sarcomere, potometer, respirometer
 };
 
 // ---------- Data graphs ----------
@@ -272,8 +272,12 @@ function lineChart(f) {
   f.series.forEach((s, i) => {
     const col = SERIES[i % SERIES.length];
     const pts = s.p.map(([x, y]) => [X(x), Y(y)]);
-    const d = f.straight ? 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' L') : monotonePath(pts);
-    b += `<path d="${d}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"${s.dash ? ' stroke-dasharray="8 6"' : ''}/>`;
+    s.p.forEach(([x, y, e]) => { if (e) { const xx = X(x); b += line(xx, Y(y - e), xx, Y(y + e), { stroke: col, w: 1.6 }) + line(xx - 5, Y(y - e), xx + 5, Y(y - e), { stroke: col, w: 1.6 }) + line(xx - 5, Y(y + e), xx + 5, Y(y + e), { stroke: col, w: 1.6 }); } });
+    if (s.line !== false) {
+      const d = f.straight || s.straight ? 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' L') : monotonePath(pts);
+      b += `<path d="${d}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"${s.dash ? ' stroke-dasharray="8 6"' : ''}/>`;
+    }
+    if (s.ring) pts.forEach(([x, y]) => b += `<circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="${col}" stroke-width="2.2"/>`);
     if (s.dots) pts.forEach(([x, y]) => b += `<path d="M${x - 5} ${y - 5} L${x + 5} ${y + 5} M${x - 5} ${y + 5} L${x + 5} ${y - 5}" stroke="${col}" stroke-width="2.2"/>`);
     if (s.n && !f.legend) {
       const [lx, ly] = pts[pts.length - 1];
@@ -309,11 +313,114 @@ function gel(f) {
   return svg(W, T + Hh + 56, b, 'Gel electrophoresis DNA profiles');
 }
 
+// Bar chart: {type:'bar', xl, yl, yr:[0,max], yt, cats:[...], series:[{n, v:[...], e:[...]}], legend, values}
+function barChart(f) {
+  const W = 560, L = 74, R = 24, T = f.legend ? 50 : 28, B = 70, H = 330 + T;
+  const pw = W - L - R, ph = H - T - B, [y0, y1] = f.yr;
+  const Y = y => T + ph - ((y - y0) / (y1 - y0)) * ph;
+  let b = `<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="#fff"/>`;
+  for (let v = y0; v <= y1 + 1e-9; v += f.yt) b += line(L, Y(v), L + pw, Y(v), { stroke: '#e2e8f0', w: 1 }) + txt(L - 10, Y(v), fmt(v), { size: 12, fill: SOFT, anchor: 'end' });
+  const nc = f.cats.length, ns = f.series.length, slot = pw / nc, gw = slot * 0.7, bw = gw / ns;
+  f.cats.forEach((c, ci) => {
+    const gx = L + ci * slot + (slot - gw) / 2;
+    f.series.forEach((s, si) => {
+      const v = s.v[ci]; if (v === null || v === undefined) return;
+      const col = SERIES[si % SERIES.length], x = gx + si * bw + 2, w = bw - 4;
+      b += `<rect x="${x}" y="${Y(Math.max(v, y0))}" width="${w}" height="${Y(y0) - Y(Math.max(v, y0))}" rx="3" fill="${col}" opacity=".85"/>`;
+      const e = s.e && s.e[ci];
+      if (e) { const cx = x + w / 2; b += line(cx, Y(v - e), cx, Y(v + e), { w: 1.6 }) + line(cx - 6, Y(v - e), cx + 6, Y(v - e), { w: 1.6 }) + line(cx - 6, Y(v + e), cx + 6, Y(v + e), { w: 1.6 }); }
+      if (f.values) b += txt(x + w / 2, Y(v + (e || 0)) - 10, fmt(v), { size: 11.5, weight: 600 });
+    });
+    b += txt(L + ci * slot + slot / 2, T + ph + 18, esc(c), { size: 12, fill: INK });
+  });
+  b += line(L, T, L, T + ph, { w: 1.8 }) + line(L, T + ph, L + pw, T + ph, { w: 1.8 });
+  b += txt(L + pw / 2, H - 18, esc(f.xl || ''), { size: 13, weight: 600 });
+  b += `<text transform="translate(18 ${T + ph / 2}) rotate(-90)" fill="${INK}" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="middle">${esc(f.yl)}</text>`;
+  if (f.legend) {
+    let lx = L;
+    f.series.forEach((s, i) => { b += `<rect x="${lx}" y="11" width="18" height="14" rx="3" fill="${SERIES[i % SERIES.length]}" opacity=".85"/>` + txt(lx + 25, 18, esc(s.n), { size: 12.5, anchor: 'start', weight: 600 }); lx += 46 + String(s.n).length * 7.5; });
+  }
+  return svg(W, H, b, `Bar chart of ${f.yl}`);
+}
+
+// Pedigree: {type:'pedigree', p:[[id, gen, x, 'm'|'f', status]], m:[[id1, id2, [childIds]]]}; status 0 unaffected, 1 affected, 2 carrier
+function pedigree(f) {
+  const U = 74, G = 100, S = 34, pad = 40;
+  const maxX = Math.max(...f.p.map(q => q[2])), maxG = Math.max(...f.p.map(q => q[1]));
+  const W = pad * 2 + maxX * U + S, H = pad + (maxG + 1) * G + 50;
+  const P = {}; f.p.forEach(([id, g, x, sex, st]) => P[id] = { cx: pad + S / 2 + x * U, cy: pad + g * G, sex, st });
+  let b = '';
+  f.m.forEach(([a, c, kids]) => {
+    const A = P[a], C = P[c], my = A.cy, mx = (A.cx + C.cx) / 2;
+    b += line(Math.min(A.cx, C.cx) + S / 2, my, Math.max(A.cx, C.cx) - S / 2, my, { w: 2 });
+    if (kids && kids.length) {
+      const sy = my + G / 2, xs = kids.map(k => P[k].cx);
+      b += line(mx, my, mx, sy, { w: 2 }) + line(Math.min(mx, ...xs), sy, Math.max(mx, ...xs), sy, { w: 2 });
+      kids.forEach(k => b += line(P[k].cx, sy, P[k].cx, P[k].cy - S / 2, { w: 2 }));
+    }
+  });
+  const sym = (cx, cy, sex, st, sz = S) => {
+    const fill = st === 1 ? INK : '#fff', h = sz / 2;
+    let o = sex === 'm' ? `<rect x="${cx - h}" y="${cy - h}" width="${sz}" height="${sz}" fill="${fill}" stroke="${INK}" stroke-width="2"/>` : `<circle cx="${cx}" cy="${cy}" r="${h}" fill="${fill}" stroke="${INK}" stroke-width="2"/>`;
+    if (st === 2) o += `<circle cx="${cx}" cy="${cy}" r="${sz / 7}" fill="${INK}"/>`;
+    return o;
+  };
+  Object.entries(P).forEach(([id, q]) => { b += sym(q.cx, q.cy, q.sex, q.st) + txt(q.cx, q.cy + S / 2 + 14, esc(id), { size: 12.5, weight: 700, fill: SOFT }); });
+  const ly = H - 22; let lx = pad;
+  const hasC = f.p.some(q => q[4] === 2);
+  [['m', 0, 'Unaffected male'], ['f', 0, 'Unaffected female'], ['m', 1, 'Affected male'], ['f', 1, 'Affected female'], ...(hasC ? [['f', 2, 'Carrier female']] : [])].forEach(([sx, st, t]) => {
+    b += sym(lx + 8, ly, sx, st, 16) + txt(lx + 22, ly, t, { size: 11.5, anchor: 'start', fill: SOFT }); lx += 26 + t.length * 6.4;
+  });
+  return svg(Math.max(W, lx + 10), H, b, 'Family pedigree diagram');
+}
+
+function potometer() {
+  let b = '';
+  // shoot
+  b += `<path d="M90 40 q-30 -20 -50 0 q25 10 50 0 M90 70 q30 -25 55 -5 q-25 15 -55 5 M90 40 q25 -30 50 -15 q-20 20 -50 15" fill="#86efac" stroke="#15803d" stroke-width="2"/>`;
+  b += line(90, 20, 90, 130, { stroke: '#15803d', w: 4 });
+  // tubing and capillary
+  b += `<rect x="80" y="120" width="20" height="40" rx="4" fill="#cbd5e1" stroke="${INK}" stroke-width="1.5"/>`;
+  b += `<path d="M90 160 L90 190 L470 190" fill="none" stroke="#7dd3fc" stroke-width="10"/><path d="M90 160 L90 190 L470 190" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="0"/>`;
+  b += `<path d="M180 190 L180 120 L210 120" fill="none" stroke="#7dd3fc" stroke-width="10"/>`;
+  b += `<rect x="200" y="96" width="44" height="40" rx="6" fill="#e0f2fe" stroke="${INK}" stroke-width="1.5"/>` + txt(222, 84, 'reservoir', { size: 11.5, fill: SOFT });
+  b += `<rect x="176" y="150" width="8" height="12" fill="${INK}"/>` + txt(150, 140, 'tap', { size: 11.5, fill: SOFT });
+  // bubble + scale
+  b += `<ellipse cx="380" cy="190" rx="10" ry="4.5" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`;
+  for (let x = 250; x <= 460; x += 10) b += line(x, 200, x, x % 50 === 0 ? 212 : 206, { w: 1, stroke: SOFT });
+  b += txt(355, 230, 'capillary tube with scale', { size: 11.5, fill: SOFT }) + txt(380, 172, 'air bubble', { size: 11.5, fill: SOFT });
+  b += `<path d="M470 190 q20 0 20 20 l0 20" fill="none" stroke="#7dd3fc" stroke-width="10"/><rect x="470" y="232" width="40" height="22" rx="4" fill="#e0f2fe" stroke="${INK}" stroke-width="1.5"/>` + txt(490, 268, 'beaker of water', { size: 11.5, fill: SOFT });
+  return svg(540, 285, b, 'A potometer');
+}
+
+function respirometer() {
+  let b = '';
+  const tube = (x, label, seeds) => {
+    let o = `<rect x="${x}" y="70" width="90" height="170" rx="12" fill="#f8fafc" stroke="${INK}" stroke-width="2"/>`;
+    o += `<rect x="${x + 4}" y="196" width="82" height="40" rx="8" fill="#e0e7ff"/>` + txt(x + 45, 216, 'KOH solution', { size: 10.5, fill: SOFT });
+    o += line(x + 6, 186, x + 84, 186, { w: 2, dash: '4 3' });
+    for (let i = 0; i < 6; i++) o += seeds ? `<ellipse cx="${x + 18 + i * 11}" cy="176" rx="6" ry="8" fill="#fcd34d" stroke="#a16207" stroke-width="1.2"/>` : `<circle cx="${x + 18 + i * 11}" cy="177" r="6" fill="#e2e8f0" stroke="${SOFT}" stroke-width="1.2"/>`;
+    o += txt(x + 45, 262, label, { size: 12, weight: 600 });
+    return o;
+  };
+  b += tube(40, 'Tube A: seeds', true) + tube(330, 'Tube B: glass beads', false);
+  // manometer
+  b += `<path d="M85 70 L85 40 L190 40 L190 150 Q190 175 230 175 Q270 175 270 150 L270 40 L375 40 L375 70" fill="none" stroke="${SOFT}" stroke-width="7"/>`;
+  b += `<path d="M190 120 L190 150 Q190 175 230 175 Q270 175 270 150 L270 95" fill="none" stroke="#ef4444" stroke-width="5"/>`;
+  b += txt(230, 200, 'coloured liquid', { size: 11.5, fill: SOFT });
+  for (let y = 60; y <= 150; y += 10) b += line(276, y, 284, y, { w: 1, stroke: SOFT });
+  b += txt(305, 100, 'scale', { size: 11.5, fill: SOFT, anchor: 'start' });
+  b += `<rect x="150" y="30" width="16" height="20" fill="${INK}"/>` + txt(158, 16, 'tap', { size: 11.5, fill: SOFT });
+  return svg(460, 280, b, 'A respirometer');
+}
+
 export function renderFigure(fig) {
   if (!fig) return '';
   if (fig.k && STATIC[fig.k]) return STATIC[fig.k]();
   if (fig.type === 'line') return lineChart(fig);
   if (fig.type === 'gel') return gel(fig);
+  if (fig.type === 'bar') return barChart(fig);
+  if (fig.type === 'pedigree') return pedigree(fig);
   return '';
 }
 
