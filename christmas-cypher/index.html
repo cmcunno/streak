@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operation Red Nose</title>
+<meta name="claude:search" content="A Christmas escape-room vault screen for a Year 10 GCSE Biology lesson on cell biology and organisation. Teams solve printed biology puzzles, type the codes into eight padlocks on a projected vault, then decode a final cypher to make Rudolph's nose glow. Snowy night scene with a reindeer, a lab vault door, a countdown timer and a class leaderboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c241d;--deep:#071812;--card:#123329;--line:#24503f;--ink:#f4f7f2;--soft:#b9cfc4;--red:#ff3b30;--gold:#ffd36b;--snow:#ffffff;--ok:#7ee0a8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1300px;margin:0 auto}
+header.band{background:var(--deep);padding-block:14px;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;justify-content:space-between}
+h1{font-size:clamp(32px,4.4vw,52px);font-weight:800}
+header p{margin:2px 0 0;color:var(--soft)}
+.timer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#clock{font:800 clamp(36px,5vw,60px)/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right}
+#clock.low{color:var(--red)}
+button,select,input{font:inherit;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:8px 14px}
+button{cursor:pointer;font-weight:800}
+button:hover{border-color:var(--gold)}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.scene{border-radius:20px;overflow:hidden;background:#06140f;border:1px solid var(--line)}
+.scene svg{display:block;width:100%;height:auto}
+.story{background:var(--card);border-radius:20px;padding:20px 22px;border:1px solid var(--line)}
+.story h2{font-size:28px;margin-bottom:6px}
+.story p{margin:.5em 0}
+.story .from{color:var(--gold);font-weight:800;margin:0}
+form{display:grid;gap:10px;margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
+form .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{font-weight:800;font-size:15px;display:grid;gap:4px}
+#code{letter-spacing:.2em;font-size:22px;text-transform:uppercase}
+#msg{min-height:2.8em;margin:0;font-weight:800;font-size:18px}
+#msg.bad{color:var(--red)}#msg.good{color:var(--ok)}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.board h2{font-size:32px}
+.board .sub{color:var(--soft);margin:4px 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:6px;width:100%;min-width:760px}
+th{font-size:13px;color:var(--soft);font-weight:800;text-align:center;vertical-align:bottom;line-height:1.2}
+th:first-child{text-align:left}
+th b{display:block;color:var(--ink);font-size:16px}
+td{background:var(--card);border-radius:12px;text-align:center;padding:0;height:52px}
+td.name{text-align:left;padding:0 12px;font-weight:800;min-width:150px}
+td button{width:100%;height:52px;border:0;background:none;border-radius:12px;display:grid;place-items:center;padding:0}
+td.open{background:#1f5a3f}
+td.final.open{background:var(--red)}
+td.ready{background:#5a4a1d}
+td.time{font-variant-numeric:tabular-nums;color:var(--soft);font-weight:800;min-width:80px}
+.lock{width:24px;height:24px}
+.setup{background:var(--deep);border-top:1px solid var(--line)}
+details summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;display:flex;align-items:center}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:12px 0}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.locks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:14px;padding:0;list-style:none}
+.locks li{background:var(--card);border-radius:12px;padding:10px 14px;border:1px solid var(--line)}
+.locks b{color:var(--gold)}
+#winBox{position:fixed;inset:0;background:rgba(4,12,9,.92);display:none;place-items:center;z-index:9;padding:20px;text-align:center}
+#winBox.on{display:grid}
+#winBox h2{font-size:clamp(38px,6vw,72px);color:var(--red)}
+#winBox p{font-size:22px;max-width:40ch;margin:12px auto}
+.confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap}
+.confirm.on{display:flex}
+.flake{position:fixed;top:-20px;color:#fff;pointer-events:none;animation:fall linear forwards;z-index:10}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+#nose{transition:opacity 1s}
+@media(prefers-reduced-motion:reduce){.shake,.flake{animation:none}#nose{transition:none}.twinkle{animation:none!important}}
+.twinkle{animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.3}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>Operation Red Nose</h1>
+   <p>North Pole Bio-Lab · GCSE Biology escape room: cell biology and organisation</p>
+  </div>
+  <div class="timer">
+   <span id="clock" aria-live="off">45:00</span>
+   <button id="startBtn" class="go" type="button">Start</button>
+   <button id="resetClock" type="button">Reset timer</button>
+  </div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap hero">
+  <div class="scene">
+   <svg viewBox="0 0 800 520" role="img" aria-label="A snowy night outside the North Pole Bio-Lab. Rudolph stands in the snow next to a vault door with eight lock lights.">
+    <defs>
+     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03100c"/><stop offset="1" stop-color="#16473a"/></linearGradient>
+     <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfd8d4"/><stop offset="1" stop-color="#6f807a"/></linearGradient>
+     <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a2683c"/><stop offset="1" stop-color="#6b3f20"/></linearGradient>
+     <radialGradient id="glow"><stop offset="0" stop-color="#ff3b30" stop-opacity=".95"/><stop offset=".35" stop-color="#ff3b30" stop-opacity=".45"/><stop offset="1" stop-color="#ff3b30" stop-opacity="0"/></radialGradient>
+     <radialGradient id="win"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#e0a54a"/></radialGradient>
+    </defs>
+    <rect width="800" height="520" fill="url(#sky)"/>
+    <g fill="#fff" id="stars"></g>
+    <circle cx="690" cy="80" r="38" fill="#f3f1e4"/><circle cx="676" cy="70" r="38" fill="#0a2219"/>
+    <path d="M0 330 Q160 250 330 310 T800 290 V520 H0Z" fill="#2c5d4e" opacity=".6"/>
+    <g fill="#174034">
+     <path d="M60 330 l32 -90 l32 90z"/><path d="M110 330 l26 -70 l26 70z"/><path d="M720 320 l30 -84 l30 84z"/><path d="M660 326 l22 -60 l22 60z"/>
+    </g>
+    <!-- lab building -->
+    <rect x="300" y="150" width="380" height="230" rx="10" fill="#e8ece8"/>
+    <rect x="300" y="150" width="380" height="230" rx="10" fill="#000" opacity=".08"/>
+    <path d="M285 158 Q490 110 695 158 L695 170 Q490 124 285 170Z" fill="#fff"/>
+    <text x="490" y="196" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="24" fill="#123329">NORTH POLE BIO-LAB</text>
+    <rect x="322" y="222" width="80" height="64" rx="6" fill="url(#win)"/><path d="M362 222v64M322 254h80" stroke="#c48a3a" stroke-width="4"/>
+    <!-- vault door -->
+    <circle cx="560" cy="290" r="82" fill="#5b6b65"/>
+    <circle cx="560" cy="290" r="72" fill="url(#steel)"/>
+    <circle cx="560" cy="290" r="26" fill="#8a9a94" stroke="#56655f" stroke-width="5"/>
+    <g stroke="#56655f" stroke-width="8" stroke-linecap="round"><path d="M560 264v-22M560 316v22M534 290h-22M586 290h22"/></g>
+    <g id="lights"></g>
+    <!-- snow ground -->
+    <path d="M0 380 Q200 350 420 382 T800 370 V520 H0Z" fill="#f2f7f5"/>
+    <path d="M0 430 Q240 400 480 432 T800 420 V520 H0Z" fill="#dfe9e5"/>
+    <!-- Rudolph -->
+    <g transform="translate(70 230)">
+     <ellipse cx="120" cy="240" rx="120" ry="14" fill="#9fb3ab" opacity=".55"/>
+     <path d="M70 150 L60 236 M100 158 L98 238 M170 158 L176 238 M196 150 L210 234" stroke="#5a3418" stroke-width="16" stroke-linecap="round"/>
+     <path d="M60 236h-8M98 238h-8M176 238h10M210 234h10" stroke="#2a1a0e" stroke-width="12" stroke-linecap="round"/>
+     <ellipse cx="135" cy="130" rx="92" ry="48" fill="url(#fur)"/>
+     <ellipse cx="140" cy="148" rx="60" ry="22" fill="#d7b48c" opacity=".55"/>
+     <path d="M210 112 q16 -6 20 10 q-14 2 -20 -10z" fill="#e9d8c0"/>
+     <path d="M70 118 Q48 80 40 46 L74 40 Q84 84 102 106Z" fill="url(#fur)"/>
+     <ellipse cx="34" cy="40" rx="44" ry="28" fill="#9a6034"/>
+     <ellipse cx="0" cy="48" rx="22" ry="17" fill="#8a5530"/>
+     <path d="M58 16 q18 -18 30 -4 q-12 12 -30 4z" fill="#7c4a28"/>
+     <circle cx="32" cy="32" r="6" fill="#1a1009"/><circle cx="34" cy="30" r="2" fill="#fff"/>
+     <path d="M36 14 C40 -20 30 -40 14 -60 M30 -10 C46 -22 58 -26 70 -40 M24 -34 C10 -40 4 -52 6 -66 M58 12 C78 -16 92 -36 96 -64 M80 -20 C96 -24 108 -32 116 -46 M88 -40 C80 -50 78 -60 80 -72" stroke="#c9a77a" stroke-width="7" fill="none" stroke-linecap="round"/>
+     <circle id="nose" cx="-20" cy="48" r="70" fill="url(#glow)" opacity="0"/>
+     <circle cx="-20" cy="48" r="13" fill="#7a1d18"/>
+     <circle id="noseTop" cx="-20" cy="48" r="13" fill="#ff3b30" opacity="0"/>
+     <circle cx="-24" cy="43" r="4" fill="#fff" opacity=".5"/>
+    </g>
+    <text id="pct" x="780" y="505" text-anchor="end" font-family="Nunito, sans-serif" font-weight="800" font-size="20" fill="#123329">Nose power 0%</text>
+   </svg>
+  </div>
+
+  <div class="story">
+   <p class="from">Urgent message · 23 December, 21:47</p>
+   <h2>Rudolph's nose has gone dark</h2>
+   <p>Professor Ivy Snowden, chief scientist at the Bio-Lab, worked out what is wrong with Rudolph's nose cells. She locked the cure in the BioVault, then left for her holiday with her phone switched off.</p>
+   <p>The vault has <b>eight locks</b>. Each one is guarded by a biology challenge. Crack all eight, collect the <b>Final Transmission</b> from your teacher, decode it and type the cure in here before the sleigh leaves.</p>
+   <form id="entry" autocomplete="off">
+    <div class="row">
+     <label>Team<select id="team"></select></label>
+     <label>Lock<select id="lockSel"></select></label>
+    </div>
+    <label>Code<input id="code" type="password" inputmode="text" spellcheck="false" placeholder="••••••" aria-describedby="msg"></label>
+    <button class="go" type="submit">Try code</button>
+    <p id="msg" role="status" aria-live="polite">Choose your team and lock, then type your code. Codes are hidden so other teams cannot see them.</p>
+   </form>
+  </div>
+ </div>
+</section>
+
+<section class="band board">
+ <div class="wrap">
+  <h2>Vault board</h2>
+  <p class="sub">Tap a padlock to try that team's code. A gold row means the team has opened all eight locks and can collect the Final Transmission.</p>
+  <div class="scroll"><table id="grid"></table></div>
+ </div>
+</section>
+
+<section class="band setup">
+ <div class="wrap">
+  <details id="setupBox">
+   <summary>Teacher set-up: teams, timer and reset</summary>
+   <p>Name your teams (up to 10). Progress is saved in this browser, so a page refresh will not lose it.</p>
+   <div class="tools">
+    <label>Number of teams<select id="nTeams"></select></label>
+    <label>Timer length<select id="dur"><option value="35">35 minutes</option><option value="40">40 minutes</option><option value="45">45 minutes</option><option value="50">50 minutes</option><option value="60">60 minutes</option></select></label>
+   </div>
+   <div class="teams" id="names"></div>
+   <div class="tools">
+    <button type="button" id="resetAll">Reset all progress</button>
+    <span class="confirm" id="confirmBox">Clear every team's locks and the timer? <button type="button" id="yesReset" class="go">Yes, clear it</button><button type="button" id="noReset">Cancel</button></span>
+   </div>
+   <ul class="locks" id="lockList"></ul>
+  </details>
+ </div>
+</section>
+
+<div id="winBox" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+ <div>
+  <h2 id="winTitle">Rudolph is glowing!</h2>
+  <p id="winText"></p>
+  <button type="button" id="closeWin" class="go">Back to the vault</button>
+ </div>
+</div>
+
+<script>
+{
+const LOCKS=[
+ {n:'Cells',t:'Frozen specimen drawer',h:'wx9ii0',f:'cell structure, prokaryotes and specialised cells'},
+ {n:'Microscopy',t:'The Snow-Scope',h:'71mpmc',f:'magnification, units and standard form'},
+ {n:'Cell division',t:'The toy factory line',h:'sp9r8r',f:'the cell cycle and mitosis'},
+ {n:'Transport',t:'The snow globe membrane',h:'41cx9t',f:'diffusion, osmosis and active transport'},
+ {n:'Digestion',t:'The enzyme kitchen',h:'dkmnnf',f:'enzymes, the digestive system and food tests'},
+ {n:'The heart',t:'Rudolph\'s heart',h:'bnvg9n',f:'the route of blood through the heart'},
+ {n:'Blood',t:'The blood bank',h:'mc8fx7',f:'blood, blood vessels and heart disease'},
+ {n:'Plants',t:'The Christmas tree',h:'xniyxw',f:'plant tissues, transport and stem cells'}
+];
+const FINAL='1s0zoio';
+const DEF=['Team Pudding','Team Cracker','Team Bauble','Team Snowflake','Team Gingerbread','Team Mistletoe','Team Icicle','Team Penguin','Team Sprout','Team Candle'];
+const $=i=>document.getElementById(i);
+const hash=s=>{s=s.toUpperCase().replace(/[^A-Z0-9]/g,'');let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0}return x.toString(36)};
+const norm=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
+const fresh=()=>({n:6,dur:45,names:DEF.slice(),teams:DEF.map(()=>({open:Array(8).fill(0),allAt:null,finalAt:null,place:0})),elapsed:0,startedAt:null,places:0});
+let S;
+const save=()=>{try{localStorage.setItem('redNose1',JSON.stringify(S))}catch(e){}};
+const elapsed=()=>S.elapsed+(S.startedAt?Date.now()-S.startedAt:0);
+const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const ord=n=>(['','1st','2nd','3rd'][n]||n+'th');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const padlock=o=>`<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="${o?'M7 11V7a5 5 0 0 1 9.6-2':'M7 11V7a5 5 0 0 1 10 0v4'}" fill="none" stroke="${o?'#7ee0a8':'#b9cfc4'}" stroke-width="2.4" stroke-linecap="round"/><rect x="4" y="11" width="16" height="11" rx="2.5" fill="${o?'#7ee0a8':'#b9cfc4'}"/></svg>`;
+
+function stars(){let g='';for(let i=0;i<46;i++){const x=(i*173)%800,y=(i*97)%230,r=(i%3)*.6+.6;g+=`<circle cx="${x}" cy="${y}" r="${r}" ${i%4?'':'class="twinkle"'} style="animation-delay:${i%7*.4}s"/>`}$('stars').innerHTML=g}
+
+function render(){
+ const T=S.teams.slice(0,S.n);
+ $('team').innerHTML=T.map((t,i)=>`<option value="${i}">${esc(S.names[i])}</option>`).join('');
+ $('team').value=Math.min(+($('team').dataset.v||0),S.n-1);
+ $('lockSel').innerHTML=LOCKS.map((l,i)=>`<option value="${i}">Lock ${i+1}: ${l.n}</option>`).join('')+'<option value="8">Final vault: the cure</option>';
+ $('lockSel').value=$('lockSel').dataset.v||0;
+ $('grid').innerHTML='<thead><tr><th>Team</th>'+LOCKS.map((l,i)=>`<th><b>${i+1}</b>${l.n}</th>`).join('')+'<th><b>Cure</b>Final</th><th>Time</th></tr></thead><tbody>'+
+  T.map((t,i)=>{const all=t.open.every(Boolean);return `<tr><td class="name">${esc(S.names[i])}</td>`+
+   t.open.map((o,j)=>`<td class="${o?'open':''}"><button type="button" data-t="${i}" data-l="${j}" aria-label="${esc(S.names[i])}, lock ${j+1} ${o?'open':'locked'}">${padlock(o)}</button></td>`).join('')+
+   `<td class="final ${t.finalAt!=null?'open':all?'ready':''}"><button type="button" data-t="${i}" data-l="8" aria-label="${esc(S.names[i])}, final vault">${t.finalAt!=null?'<b>'+ord(t.place)+'</b>':padlock(0)}</button></td>`+
+   `<td class="time">${t.finalAt!=null?fmt(t.finalAt):all?'Collect card':t.open.filter(Boolean).length+' / 8'}</td></tr>`}).join('')+'</tbody>';
+ // scene
+ const opened=LOCKS.map((l,j)=>T.some(t=>t.open[j]));
+ $('lights').innerHTML=opened.map((o,j)=>{const a=(j/8)*Math.PI*2-Math.PI/2,x=560+Math.cos(a)*58,y=290+Math.sin(a)*58;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${o?'#7ee0a8':'#3b4a45'}" stroke="#2b3833" stroke-width="2"/>`}).join('');
+ const best=Math.max(0,...T.map(t=>t.finalAt!=null?9:t.open.filter(Boolean).length));
+ const p=Math.round(best/9*100);
+ $('nose').setAttribute('opacity',(best/9).toFixed(2));$('noseTop').setAttribute('opacity',(best/9).toFixed(2));
+ $('pct').textContent='Nose power '+p+'%';
+ // setup
+ $('nTeams').value=S.n;$('dur').value=S.dur;
+ $('names').innerHTML=S.names.slice(0,S.n).map((n,i)=>`<label>Team ${i+1}<input id="tn${i}" value="${esc(n)}" maxlength="24"></label>`).join('');
+ tick();
+}
+function tick(){
+ const left=S.dur*60000-elapsed();
+ $('clock').textContent=left<=0?'00:00':fmt(left);
+ $('clock').classList.toggle('low',left<5*60000);
+ $('startBtn').textContent=S.startedAt?'Pause':(S.elapsed?'Resume':'Start');
+ if(left<=0&&S.startedAt){S.elapsed=S.dur*60000;S.startedAt=null;save();say('Time is up: the sleigh has left the North Pole!','bad')}
+}
+function say(t,c){const m=$('msg');m.textContent=t;m.className=c||'';if(c==='bad'){m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}}
+function snow(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<60;i++){const f=document.createElement('span');f.className='flake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.fontSize=(12+Math.random()*22)+'px';f.style.animationDuration=(3+Math.random()*4)+'s';f.style.animationDelay=Math.random()*2+'s';document.body.appendChild(f);setTimeout(()=>f.remove(),9000)}}
+
+$('entry').addEventListener('submit',e=>{
+ e.preventDefault();
+ const ti=+$('team').value,li=+$('lockSel').value,c=$('code').value,t=S.teams[ti],name=S.names[ti];
+ if(!norm(c)){say('Type a code first.','bad');return}
+ if(li<8){
+  if(t.open[li]){say(`${name} has already opened lock ${li+1}.`,'good');$('code').value='';return}
+  if(hash(c)===LOCKS[li].h){
+   t.open[li]=1;
+   const all=t.open.every(Boolean);
+   if(all&&t.allAt==null)t.allAt=elapsed();
+   say(all?`Lock ${li+1} open! ${name} has opened all eight locks: collect your Final Transmission from your teacher.`:`Lock ${li+1} open! ${name} has ${t.open.filter(Boolean).length} of 8 locks.`,'good');
+  }else say(`Access denied. That is not the code for lock ${li+1}. Check your working and try again.`,'bad');
+ }else{
+  if(!t.open.every(Boolean)){say(`${name} must open all eight locks before trying the final vault.`,'bad')}
+  else if(t.finalAt!=null){say(`${name} has already saved Christmas!`,'good')}
+  else if(hash(c)===FINAL||norm(c).includes('MITOCHONDRIA')){
+   t.finalAt=elapsed();t.place=++S.places;
+   say(`${name} has cured Rudolph!`,'good');
+   $('winText').textContent=`${name} decoded the cure: the nose cells need more mitochondria to release energy for the glow. Finished ${['','first','second','third'][t.place]||('in place '+t.place)} at ${fmt(t.finalAt)}.`;
+   $('winBox').classList.add('on');$('closeWin').focus();snow();
+  }else say('The vault rejects that cure. Check your shift and your decoding.','bad');
+ }
+ $('code').value='';save();render();
+});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;$('team').dataset.v=b.dataset.t;$('lockSel').dataset.v=b.dataset.l;$('team').value=b.dataset.t;$('lockSel').value=b.dataset.l;$('code').focus();$('entry').scrollIntoView({block:'nearest',behavior:'smooth'})});
+$('team').addEventListener('change',e=>$('team').dataset.v=e.target.value);
+$('lockSel').addEventListener('change',e=>$('lockSel').dataset.v=e.target.value);
+$('startBtn').addEventListener('click',()=>{if(S.startedAt){S.elapsed+=Date.now()-S.startedAt;S.startedAt=null}else if(elapsed()<S.dur*60000){S.startedAt=Date.now()}save();tick()});
+$('resetClock').addEventListener('click',()=>{S.elapsed=0;S.startedAt=null;save();tick()});
+$('nTeams').addEventListener('change',e=>{S.n=+e.target.value;save();render()});
+$('dur').addEventListener('change',e=>{S.dur=+e.target.value;save();tick()});
+$('names').addEventListener('input',e=>{const i=+e.target.id.slice(2);S.names[i]=e.target.value||('Team '+(i+1));save();
+ $('team').innerHTML=S.names.slice(0,S.n).map((n,k)=>`<option value="${k}">${esc(n)}</option>`).join('');$('team').value=$('team').dataset.v||0;
+ $('grid').querySelectorAll('tbody td.name').forEach((td,k)=>td.textContent=S.names[k])});
+$('resetAll').addEventListener('click',()=>$('confirmBox').classList.add('on'));
+$('noReset').addEventListener('click',()=>$('confirmBox').classList.remove('on'));
+$('yesReset').addEventListener('click',()=>{const n=S.n,d=S.dur,names=S.names;S=fresh();S.n=n;S.dur=d;S.names=names;$('confirmBox').classList.remove('on');save();render();say('All progress cleared. Ready for a new class.','good')});
+$('closeWin').addEventListener('click',()=>$('winBox').classList.remove('on'));
+addEventListener('keydown',e=>{if(e.key==='Escape')$('winBox').classList.remove('on')});
+
+function start(d){
+ S=d&&d.teams?d:null;
+ if(!S){try{S=JSON.parse(localStorage.getItem('redNose1'))}catch(e){}}
+ if(!S||!S.teams)S=fresh();
+ $('nTeams').innerHTML=Array.from({length:10},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+ $('lockList').innerHTML=LOCKS.map((l,i)=>`<li><b>Lock ${i+1}: ${l.t}.</b> ${l.f}.</li>`).join('');
+ stars();render();setInterval(tick,500);
+ window.claude?.hot?.snapshot?.(()=>S);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

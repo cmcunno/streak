@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operation Red Nose print pack</title>
+<meta name="claude:search" content="Printable A4 resource pack for a Christmas biology escape room for Year 10: teacher guide, answer key, eight station puzzle cards on cells, microscopy, mitosis, transport, enzymes, the heart, blood and plants, a team record sheet, a final coded transmission and a cut-out cypher wheel.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#ddd;color:#111;font:11.5pt/1.4 Nunito,system-ui,sans-serif}
+.page{width:210mm;height:297mm;padding:13mm 14mm;margin:8mm auto;background:#fff;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+@media print{html,body{background:#fff}.page{margin:0}}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0 0 3mm}
+h1{font-size:30pt}h2{font-size:22pt}h3{font-size:14pt;margin-top:4mm}
+p{margin:0 0 2.5mm}
+.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #c8102e;padding-bottom:3mm;margin-bottom:5mm;gap:6mm}
+.tag{font-weight:800;color:#c8102e;font-size:11pt}
+.num{font:800 40pt/0.9 "Baloo 2",sans-serif;color:#c8102e}
+.box{border:1.5px solid #111;border-radius:3mm;padding:4mm 5mm;margin-bottom:4mm}
+.tint{background:#f1f1f1;border-radius:3mm;padding:3.5mm 5mm;margin-bottom:4mm}
+.mission{font-style:italic}
+ol,ul{margin:0 0 3mm;padding-left:6mm}
+li{margin-bottom:1.5mm}
+.q{margin-bottom:3.2mm;break-inside:avoid}
+.q>b:first-child{display:block;margin-bottom:1mm}.q>b.il{display:inline}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:1mm 6mm}
+.opts span:before{content:attr(data-k);display:inline-grid;place-items:center;width:6.2mm;height:6.2mm;border:1.5px solid #111;border-radius:50%;font-weight:800;margin-right:2mm;font-size:10pt}
+.code{display:flex;gap:2.5mm;align-items:center;margin-top:3mm;flex-wrap:wrap}
+.code i{display:inline-block;width:11mm;height:13mm;border:2px solid #111;border-radius:2mm}
+.code strong{margin-right:2mm}
+.ext{position:absolute;left:14mm;right:14mm;bottom:12mm;border-top:1.5px dashed #888;padding-top:3mm;font-size:10.5pt}
+.ext b{color:#c8102e}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm}
+.cards div{border:2px dashed #555;border-radius:3mm;padding:3mm;min-height:30mm;position:relative;font-size:10.5pt}
+.cards div:after{content:attr(data-k);position:absolute;right:2.5mm;bottom:1.5mm;font:800 20pt "Baloo 2",sans-serif;color:#c8102e}
+table{border-collapse:collapse;width:100%}
+td,th{border:1.2px solid #111;padding:1.8mm 2.2mm;vertical-align:top;text-align:left}
+th{background:#eee}
+.tf td:nth-child(n+2){text-align:center;width:13mm}
+.tf td,.tf th{padding:.7mm 2.2mm;font-size:10pt}
+.az{display:grid;grid-template-columns:repeat(13,1fr);border:1.2px solid #111;font-size:9.5pt;text-align:center;margin:2mm 0 4mm}
+.az span{border:.6px solid #999;padding:.6mm 0}
+.bank{display:grid;grid-template-columns:repeat(3,1fr);gap:2mm;margin-bottom:4mm}
+.bank span{border:1.5px solid #111;border-radius:2mm;padding:1.5mm 2.5mm;font-weight:700}
+.bank span b{color:#c8102e;margin-right:1.5mm}
+.gap{display:inline-block;min-width:30mm;border-bottom:1.5px solid #111}
+.lb{display:inline-flex;gap:0;vertical-align:middle;margin-left:2mm}
+.lb i{width:6mm;height:7mm;border:1.2px solid #111;margin-left:-1.2px}
+.lb i.s{background:#bbb}
+.match{display:grid;grid-template-columns:1.6fr 1fr;gap:6mm}
+.match ol li{margin-bottom:3mm}
+.rlist{list-style:none;padding:0}
+.rlist li{border:1.5px solid #111;border-radius:2mm;padding:1.5mm 3mm;margin-bottom:2mm}
+.rlist b{color:#c8102e;margin-right:2mm}
+.small{font-size:10pt}
+.key td,.key th{font-size:9.5pt;padding:1.1mm 2mm}
+.rec td{height:15mm;vertical-align:middle}
+.grid26{display:grid;grid-template-columns:repeat(26,1fr);text-align:center;font-weight:800;font-size:10pt}
+.grid26 span{border:1px solid #111;margin:-.5px;height:7mm;display:grid;place-items:center}
+.grid26.code span{background:#f1f1f1}
+.cipher{display:flex;flex-wrap:wrap;gap:2mm 5mm;margin:3mm 0}
+.word{display:flex}
+.word span{width:7.4mm;text-align:center;font:800 13pt "Baloo 2",sans-serif;display:grid;grid-template-rows:7mm 8mm}
+.word span:after{content:"";border:1.3px solid #111;margin:0 .4mm;border-radius:1mm}
+.half{height:50%;padding-bottom:6mm;border-bottom:2px dashed #888;margin-bottom:6mm}
+.half:last-child{border:0}
+svg text{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;padding-left:9mm;position:relative}
+.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:6mm;height:6mm;border-radius:50%;background:#c8102e;color:#fff;font-weight:800;display:grid;place-items:center;font-size:9.5pt}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+</style>
+</head>
+<body>
+
+<!-- 1 TEACHER GUIDE -->
+<section class="page">
+ <div class="top"><div><p class="tag">Teacher guide · Year 10 GCSE Biology</p><h1>Operation Red Nose</h1><p>A Christmas escape room on <b>Topic 1 Cell biology</b> and <b>Topic 2 Organisation</b>, with some KS3 recall.</p></div></div>
+ <div class="tint"><p><b>The story.</b> Rudolph's nose has gone dark on 23 December. The lab's chief scientist found the cure, locked it in the BioVault behind eight biology locks and went on holiday. Teams crack the eight locks, collect the Final Transmission, decode it with a cypher and type the cure into the vault screen.</p></div>
+ <div class="two">
+  <div>
+   <h3>You will need</h3>
+   <ul>
+    <li>The vault screen (<b>index.html</b>) on the projector, or on one device per team.</li>
+    <li>Station cards 1 to 8: one copy of each, on a table each, or one set per team. Laminate if you can.</li>
+    <li>One <b>team record sheet</b> per team.</li>
+    <li>One <b>Final Transmission</b> per team (2 per A4 page), kept by you.</li>
+    <li>Optional: one <b>cypher wheel</b> per team, scissors and a split pin. Teams can decode without it using the grid on the record sheet.</li>
+    <li>Pens. Calculators for station 2.</li>
+   </ul>
+   <h3>Teams</h3>
+   <p>Groups of 3 or 4. Up to 10 teams fit on the vault board. Rename teams in the teacher set-up panel at the bottom of the screen.</p>
+  </div>
+  <div>
+   <h3>Running the lesson (60 minutes)</h3>
+   <ol class="steps">
+    <li><b>5 min.</b> Project the screen and read the urgent message. Explain the rules below.</li>
+    <li><b>40 to 45 min.</b> Start the timer. Teams visit stations in any order. Start each team at a different station so the room spreads out.</li>
+    <li>When a team has a code, one member types it on the screen (codes are hidden as they type). A green padlock means correct.</li>
+    <li>When a team's row turns gold (all 8 open), hand them a <b>Final Transmission</b>. They work out the shift, decode the message and type the cure.</li>
+    <li><b>10 min.</b> Celebrate the winners, then go through the extension questions or the answer key as a plenary.</li>
+   </ol>
+  </div>
+ </div>
+ <h3>Rules to read out</h3>
+ <div class="box"><ol style="margin:0">
+  <li>Every answer becomes part of a code. If the code is wrong, one of your answers is wrong: check each one.</li>
+  <li>You may not take a station card away from its table.</li>
+  <li>Only type codes for your own team.</li>
+  <li>Each team may ask the teacher for <b>two hints</b> in total.</li>
+ </ol></div>
+ <p class="small"><b>No projector?</b> Use the answer key as the vault: teams bring each code to you and you tick it on their record sheet. <b>Progress</b> is saved in the browser, so refreshing the page is safe; use “Reset all progress” before the next class.</p>
+</section>
+
+<!-- 2 ANSWER KEY -->
+<section class="page">
+ <div class="top"><div><p class="tag">Teacher only · do not hand out</p><h2>Answer key and hints</h2></div></div>
+ <table class="key">
+  <tr><th style="width:24%">Lock</th><th style="width:16%">Code</th><th>Answers</th><th style="width:28%">Hint to give</th></tr>
+  <tr><td>1 Cells</td><td><b>TINSEL</b></td><td>T nucleus · I mitochondria · N cellulose cell wall · S single DNA loop and plasmids · E sperm cell · L ribosomes</td><td>Which structures are only in plant cells? What does “prokaryotic” mean?</td></tr>
+  <tr><td>2 Microscopy</td><td><b>8432</b></td><td>A: 4 ÷ 500 = 0.008 mm = 8 µm · B: total ×40, so objective ×4 · C: 2000 µm ÷ 2 µm = ×1000 = 1 × 10³, so 3 · D: 14 ÷ 7000 = 0.002 mm = 2 µm</td><td>Convert both sizes to the same unit first. 1 mm = 1000 µm.</td></tr>
+  <tr><td>3 Cell division</td><td><b>SLEIGH</b></td><td>S grows and makes more sub-cellular structures · L DNA replicates · E chromosomes line up · I one set to each end · G nucleus divides · H cytoplasm and membrane divide</td><td>The DNA must be copied before anything can be pulled apart.</td></tr>
+  <tr><td>4 Transport</td><td><b>STAR</b></td><td>Row 1 TFFTT = 16+2+1 = 19 S · Row 2 TFTFF = 16+4 = 20 T · Row 3 FFFFT = 1 A · Row 4 TFFTF = 16+2 = 18 R</td><td>In osmosis water moves from a dilute solution to a more concentrated one.</td></tr>
+  <tr><td>5 Digestion</td><td><b>HOLLY</b></td><td>HYDROCHLORIC (1st letter) · IODINE (2nd) · GLYCEROL (2nd) · LIPASE (1st) · AMYLASE (3rd)</td><td>Lipids are broken down into fatty acids and …</td></tr>
+  <tr><td>6 The heart</td><td><b>CHRISTMAS</b></td><td>vena cava C · right atrium H · right ventricle R · pulmonary artery I · lungs S · pulmonary vein T · left atrium M · left ventricle A · aorta S</td><td>Blood from the body enters the right side of the heart first.</td></tr>
+  <tr><td>7 Blood</td><td><b>ROBIN</b></td><td>1 red blood cell R · 2 artery O · 3 platelets B · 4 capillary I · 5 stent N (decoys: vein E, white blood cell A, plasma U, statin D)</td><td>Which vessel has walls only one cell thick?</td></tr>
+  <tr><td>8 Plants</td><td><b>45738</b></td><td>a xylem 4 · b stomata 5 · c translocation 7 · d meristem 3 · e transpiration 8</td><td>Xylem carries water up; phloem carries dissolved sugars.</td></tr>
+ </table>
+ <h3>Final vault</h3>
+ <div class="tint">
+  <p><b>Shift</b> = chambers in the heart (4) × identical cells made by one mitosis (2) + types of blood vessel (3) = <b>11</b>.</p>
+  <p><b>Coded:</b> ESP YZDP NPWWD YPPO XZCP XTEZNSZYOCTL</p>
+  <p><b>Decoded:</b> THE NOSE CELLS NEED MORE MITOCHONDRIA. Teams type <b>MITOCHONDRIA</b> (or the whole sentence) into the final vault.</p>
+  <p class="small">Each letter was moved 11 places forward to encode, so teams move each letter 11 places back (or 15 forward) to decode. For example E → T, S → H, P → E.</p>
+ </div>
+</section>
+
+<section class="page">
+ <div class="top"><div><p class="tag">Teacher only · do not hand out</p><h2>Plenary and extension answers</h2></div></div>
+ <h3>Plenary link</h3>
+ <p>Why would more mitochondria help? Mitochondria are where aerobic respiration happens, releasing the energy cells need. Cells that use lots of energy, such as muscle and sperm cells, have many mitochondria.</p>
+ <h3>Extension answers</h3>
+ <table><tr><th style="width:16%">Lock 1</th><td>Bacterial cells are much smaller; they have no nucleus and no mitochondria; their DNA is a single loop, and they may have plasmids.</td></tr><tr><th style="width:16%">Lock 2</th><td>Electron microscopes have a higher magnification and a higher resolution (resolving power), so small structures such as ribosomes can be seen.</td></tr><tr><th style="width:16%">Lock 3</th><td>Two cells, genetically identical to the parent cell. Mitosis is needed for growth, repair and replacing cells.</td></tr><tr><th style="width:16%">Lock 5</th><td>At 70 °C the shape of the active site changes (the enzyme is denatured), so starch no longer fits it.</td></tr><tr><th style="width:16%">Lock 6</th><td>The left ventricle pumps blood all round the body, which needs a higher pressure; the right ventricle only pumps blood to the nearby lungs.</td></tr><tr><th style="width:16%">Lock 7</th><td>Statins: no surgery needed, but must be taken long term and can have side effects. Stents: work straight away, but need an operation and there is a risk of complications.</td></tr><tr><th style="width:16%">Lock 8</th><td>Higher temperature, more air movement, lower humidity and brighter light. The tree loses water by transpiration faster than its roots can take it up.</td></tr></table>
+</section>
+
+<!-- 3 BRIEFING -->
+<section class="page">
+ <div class="top"><div><p class="tag">Team briefing · read this first</p><h1>Urgent message from the North Pole Bio-Lab</h1></div></div>
+ <div class="box mission" style="font-size:13.5pt;line-height:1.55">
+  <p><b>23 December, 21:47.</b></p>
+  <p>Rudolph's nose has gone dark. Without it the sleigh cannot fly through the fog tomorrow night.</p>
+  <p>Professor Ivy Snowden, chief scientist at the Bio-Lab, studied a sample of Rudolph's nose cells under her microscope and worked out exactly what is wrong. She wrote the cure on a secret Final Transmission and locked it in the <b>BioVault</b>. Then she left for her holiday with her phone switched off.</p>
+  <p>The vault has <b>eight locks</b>. Each one is protected by a challenge from the professor's biology notes. Every answer you get right becomes part of a code.</p>
+  <p>Open all eight locks and your teacher will give you the Final Transmission. Work out the cypher, decode it and type the cure into the vault before the timer runs out.</p>
+ </div>
+ <h3>How to play</h3>
+ <ol class="steps">
+  <li>Go to any station. Solve the puzzle as a team and write the code on your record sheet.</li>
+  <li>Send one person to type the code into the vault screen for your team. Green padlock: correct. Red message: check your answers.</li>
+  <li>Move to another station. You can do them in any order.</li>
+  <li>When your row on the vault board turns gold, collect your Final Transmission.</li>
+  <li>Work out the shift, decode the message and type the cure into the final vault.</li>
+ </ol>
+ <div class="tint"><b>Remember:</b> if a code is wrong, one of your answers is wrong. Each team has two hints, so use them wisely.</div>
+
+</section>
+
+<!-- STATION 1 -->
+<section class="page">
+ <div class="top"><div><p class="tag">Lock 1 · Cell structure</p><h2>The frozen specimen drawer</h2><p class="mission">The professor's frozen cell samples have lost their labels. Pick the right answer to each question. The letter next to each correct answer is part of the code.</p></div><span class="num">1</span></div>
+ <div class="q"><b>1. Which structure controls the cell's activities and contains the genetic material?</b><div class="opts"><span data-k="R">Cell membrane</span><span data-k="T">Nucleus</span><span data-k="W">Ribosome</span><span data-k="M">Cytoplasm</span></div></div>
+ <div class="q"><b>2. Where does aerobic respiration take place?</b><div class="opts"><span data-k="A">Chloroplast</span><span data-k="O">Ribosome</span><span data-k="I">Mitochondria</span><span data-k="U">Permanent vacuole</span></div></div>
+ <div class="q"><b>3. Which of these is found in a plant cell but not in an animal cell?</b><div class="opts"><span data-k="N">A cell wall made of cellulose</span><span data-k="B">A cell membrane</span><span data-k="D">Ribosomes</span><span data-k="K">A nucleus</span></div></div>
+ <div class="q"><b>4. A sample is labelled “prokaryotic: bacterium”. Which statement about this cell is true?</b><div class="opts"><span data-k="P">Its DNA is inside a nucleus</span><span data-k="S">Its DNA is a single loop, and it may have plasmids</span><span data-k="G">It has mitochondria</span><span data-k="F">It is larger than an animal cell</span></div></div>
+ <div class="q"><b>5. Which specialised cell has a tail and contains lots of mitochondria?</b><div class="opts"><span data-k="C">Root hair cell</span><span data-k="H">Nerve cell</span><span data-k="E">Sperm cell</span><span data-k="Y">Xylem cell</span></div></div>
+ <div class="q"><b>6. Where are proteins made in a cell?</b><div class="opts"><span data-k="L">Ribosomes</span><span data-k="V">Nucleus</span><span data-k="J">Cell wall</span><span data-k="Z">Cytoplasm</span></div></div>
+ <div class="code"><strong>Code (6 letters, in question order):</strong><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="ext"><b>Professor's extension.</b> Give three ways a bacterial cell is different from an animal cell.</div>
+</section>
+
+<!-- STATION 2 -->
+<section class="page">
+ <div class="top"><div><p class="tag">Lock 2 · Microscopy</p><h2>The Snow-Scope</h2><p class="mission">The professor left four calculations next to her microscope. Each answer gives one digit of the code.</p></div><span class="num">2</span></div>
+ <div class="tint two">
+  <div><b>Magnification</b><br>magnification = size of image ÷ size of real object<br>total magnification = eyepiece × objective</div>
+  <div><b>Units</b><br>1 mm = 1000 micrometres (µm)<br>1000 = 1 × 10³</div>
+ </div>
+ <div class="q"><b>A. An image of a red blood cell is 4 mm wide. The magnification is ×500. What is the real width of the cell in micrometres (µm)?</b><div style="height:20mm"></div><p>Digit A = the answer in µm.</p></div>
+ <div class="q"><b>B. A student draws a cell 2 mm wide. The real cell is 0.05 mm wide. The eyepiece lens is ×10. What is the magnification of the objective lens?</b><div style="height:20mm"></div><p>Digit B = the objective lens magnification.</p></div>
+ <div class="q"><b>C. A bacterium is 2 µm long. Its image in a photograph is 2 mm long. Calculate the magnification and write it in standard form, A × 10ⁿ.</b><div style="height:20mm"></div><p>Digit C = the power, n.</p></div>
+ <div class="q"><b>D. An electron micrograph of a bacterium shows it 14 mm long at a magnification of ×7000. What is its real length in µm?</b><div style="height:20mm"></div><p>Digit D = the answer in µm.</p></div>
+ <div class="code"><strong>Code (4 digits, A B C D):</strong><i></i><i></i><i></i><i></i></div>
+ <div class="ext"><b>Professor's extension.</b> Why can you see ribosomes with an electron microscope but not with a light microscope?</div>
+</section>
+
+<!-- STATION 3 -->
+<section class="page">
+ <div class="top"><div><p class="tag">Lock 3 · The cell cycle and mitosis</p><h2>The toy factory line</h2><p class="mission">The elves' cell-copying machine has jammed and the instructions are muddled. Put the stages of the cell cycle in the correct order, starting with a cell that has just been made. Read the letters in order to get the code.</p></div><span class="num">3</span></div>
+ <p class="small">You can cut out the cards and move them around.</p>
+ <div class="cards">
+  <div data-k="H">The cytoplasm and cell membrane divide to form two identical cells.</div>
+  <div data-k="E">The chromosomes line up across the middle of the cell.</div>
+  <div data-k="S">The cell grows and the number of sub-cellular structures, such as ribosomes and mitochondria, increases.</div>
+  <div data-k="I">One set of chromosomes is pulled to each end of the cell.</div>
+  <div data-k="G">The nucleus divides.</div>
+  <div data-k="L">The DNA replicates to form two copies of each chromosome.</div>
+ </div>
+ <h3>Your order</h3>
+ <table><tr><th style="width:12%">Step</th><th>What happens</th><th style="width:14%">Letter</th></tr>
+  <tr><td>1</td><td></td><td></td></tr><tr><td>2</td><td></td><td></td></tr><tr><td>3</td><td></td><td></td></tr><tr><td>4</td><td></td><td></td></tr><tr><td>5</td><td></td><td></td></tr><tr><td>6</td><td></td><td></td></tr>
+ </table>
+ <div class="code"><strong>Code (6 letters):</strong><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="ext"><b>Professor's extension.</b> How many cells does mitosis make, and how do they compare with the parent cell? Give two reasons the body needs mitosis.</div>
+</section>
+
+<!-- STATION 4 -->
+<section class="page">
+ <div class="top"><div><p class="tag">Lock 4 · Diffusion, osmosis and active transport</p><h2>The snow globe membrane</h2><p class="mission">The professor hid the code in binary. Decide whether each statement is true or false. Write 1 for true and 0 for false.</p></div><span class="num">4</span></div>
+ <div class="tint small"><b>Decoding:</b> for each row, add up the column values (16, 8, 4, 2, 1) of every statement that is <b>true</b>. Turn the total into a letter: A = 1, B = 2 … Z = 26. Example: 1 0 1 1 0 = 16 + 4 + 2 = 22 = V.</div>
+ <table class="tf">
+  <tr><th>Statement</th><th>Value</th><th>1 or 0</th></tr>
+  <tr><th colspan="3">Row 1</th></tr>
+  <tr><td>Diffusion is the net movement of particles from a higher to a lower concentration.</td><td>16</td><td></td></tr>
+  <tr><td>Diffusion needs energy from respiration.</td><td>8</td><td></td></tr>
+  <tr><td>Osmosis is the movement of solute particles across a partially permeable membrane.</td><td>4</td><td></td></tr>
+  <tr><td>Oxygen enters body cells by diffusion.</td><td>2</td><td></td></tr>
+  <tr><td>A single-celled organism has a large surface area to volume ratio.</td><td>1</td><td></td></tr>
+  <tr><th colspan="3">Row 2</th></tr>
+  <tr><td>Active transport moves substances from a dilute solution to a more concentrated solution.</td><td>16</td><td></td></tr>
+  <tr><td>Root hair cells absorb mineral ions from the soil by osmosis.</td><td>8</td><td></td></tr>
+  <tr><td>Active transport needs energy from respiration.</td><td>4</td><td></td></tr>
+  <tr><td>Increasing the temperature slows down diffusion.</td><td>2</td><td></td></tr>
+  <tr><td>In osmosis, water moves from a concentrated solution to a dilute solution.</td><td>1</td><td></td></tr>
+  <tr><th colspan="3">Row 3</th></tr>
+  <tr><td>A plant cell placed in pure water will burst.</td><td>16</td><td></td></tr>
+  <tr><td>A red blood cell placed in a very concentrated salt solution will swell.</td><td>8</td><td></td></tr>
+  <tr><td>Urea diffuses from the blood plasma into body cells to be removed.</td><td>4</td><td></td></tr>
+  <tr><td>In osmosis, water moves through a fully permeable membrane.</td><td>2</td><td></td></tr>
+  <tr><td>Villi in the small intestine increase the surface area for absorption.</td><td>1</td><td></td></tr>
+  <tr><th colspan="3">Row 4</th></tr>
+  <tr><td>In the lungs, oxygen diffuses from the air in the alveoli into the blood.</td><td>16</td><td></td></tr>
+  <tr><td>A steeper concentration gradient slows down diffusion.</td><td>8</td><td></td></tr>
+  <tr><td>Root hair cells have a small surface area.</td><td>4</td><td></td></tr>
+  <tr><td>A potato cylinder placed in a concentrated sugar solution will lose mass.</td><td>2</td><td></td></tr>
+  <tr><td>Active transport only happens in plants.</td><td>1</td><td></td></tr>
+ </table>
+ <div class="code"><strong>Totals:</strong> Row 1 ____ Row 2 ____ Row 3 ____ Row 4 ____ &nbsp; <strong>Code:</strong><i></i><i></i><i></i><i></i></div>
+ <div class="az small" style="margin-top:3mm"><span>A 1</span><span>B 2</span><span>C 3</span><span>D 4</span><span>E 5</span><span>F 6</span><span>G 7</span><span>H 8</span><span>I 9</span><span>J 10</span><span>K 11</span><span>L 12</span><span>M 13</span><span>N 14</span><span>O 15</span><span>P 16</span><span>Q 17</span><span>R 18</span><span>S 19</span><span>T 20</span><span>U 21</span><span>V 22</span><span>W 23</span><span>X 24</span><span>Y 25</span><span>Z 26</span></div>
+</section>
+
+<!-- STATION 5 -->
+<section class="page">
+ <div class="top"><div><p class="tag">Lock 5 · Enzymes and digestion</p><h2>The enzyme kitchen</h2><p class="mission">The elves are digesting a big Christmas dinner. Answer each clue, then write the letter from the shaded box. The five letters make the code.</p></div><span class="num">5</span></div>
+ <div class="q"><b>1. The stomach makes this acid. It kills bacteria and gives the right pH for the stomach's protease.</b> (… acid) <span class="lb"><i class="s"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+ <div class="q"><b>2. This reagent turns blue-black when starch is present.</b> <span class="lb"><i></i><i class="s"></i><i></i><i></i><i></i><i></i></span></div>
+ <div class="q"><b>3. Lipase breaks lipids down into fatty acids and …</b> <span class="lb"><i></i><i class="s"></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+ <div class="q"><b>4. The enzyme that breaks down lipids. It is made in the pancreas and small intestine.</b> <span class="lb"><i class="s"></i><i></i><i></i><i></i><i></i><i></i></span></div>
+ <div class="q"><b>5. The carbohydrase that breaks down starch into sugars. It is made in the salivary glands, pancreas and small intestine.</b> <span class="lb"><i></i><i></i><i class="s"></i><i></i><i></i><i></i><i></i></span></div>
+ <h3>Kitchen reference: food tests</h3>
+ <table class="small">
+  <tr><th>Test for</th><th>Reagent</th><th>Positive result</th></tr>
+  <tr><td>Starch</td><td>Iodine solution</td><td>Orange-brown to blue-black</td></tr>
+  <tr><td>Sugars (reducing)</td><td>Benedict's solution, heated in a water bath</td><td>Blue to green, yellow or brick red</td></tr>
+  <tr><td>Protein</td><td>Biuret reagent</td><td>Blue to purple</td></tr>
+  <tr><td>Lipids</td><td>Ethanol, then water</td><td>Cloudy white layer</td></tr>
+ </table>
+ <div class="code"><strong>Code (5 letters):</strong><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="ext"><b>Professor's extension.</b> Use the lock and key model to explain why amylase stops working if it is heated to 70 °C.</div>
+</section>
+
+<!-- STATION 6 -->
+<section class="page">
+ <div class="top"><div><p class="tag">Lock 6 · The heart</p><h2>Rudolph's heart</h2><p class="mission">Follow a red blood cell on its journey. Put the cards in order, starting with deoxygenated blood coming back from Rudolph's body and ending as the blood leaves for the body again. Read the letters to get the code.</p></div><span class="num">6</span></div>
+ <div class="cards">
+  <div data-k="A">Left ventricle<br><span class="small">Thick muscular wall pumps blood out at high pressure.</span></div>
+  <div data-k="S">Lungs<br><span class="small">Blood picks up oxygen and gets rid of carbon dioxide.</span></div>
+  <div data-k="C">Vena cava<br><span class="small">Brings deoxygenated blood back from the body.</span></div>
+  <div data-k="M">Left atrium<br><span class="small">Receives oxygenated blood.</span></div>
+  <div data-k="T">Pulmonary vein<br><span class="small">Carries oxygenated blood to the heart.</span></div>
+  <div data-k="R">Right ventricle<br><span class="small">Pumps blood to the lungs.</span></div>
+  <div data-k="I">Pulmonary artery<br><span class="small">Carries deoxygenated blood away from the heart.</span></div>
+  <div data-k="H">Right atrium<br><span class="small">First chamber the blood enters.</span></div>
+  <div data-k="S">Aorta<br><span class="small">Carries oxygenated blood to the body.</span></div>
+ </div>
+ <h3>The journey</h3>
+ <div class="code" style="gap:2mm"><strong>Code (9 letters):</strong><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <p class="small" style="margin-top:4mm">Humans and reindeer have a <b>double circulatory system</b>: one loop goes to the lungs and the other goes to the rest of the body.</p>
+ <div class="ext"><b>Professor's extension.</b> Why is the wall of the left ventricle thicker than the wall of the right ventricle?</div>
+</section>
+
+<!-- STATION 7 -->
+<section class="page">
+ <div class="top"><div><p class="tag">Lock 7 · Blood, blood vessels and heart disease</p><h2>The blood bank</h2><p class="mission">The labels on the blood bank fridge have fallen off. Match each description to the right label and write its letter. Some labels are not used.</p></div><span class="num">7</span></div>
+ <div class="match">
+  <ol>
+   <li>Carries oxygen. Has no nucleus, is a biconcave disc and contains haemoglobin. <b>Letter: ____</b></li>
+   <li>Has thick, muscular and elastic walls. Carries blood away from the heart at high pressure. <b>Letter: ____</b></li>
+   <li>Fragments of cells that help the blood to clot at a wound. <b>Letter: ____</b></li>
+   <li>Has walls only one cell thick, so substances can diffuse in and out of the blood. <b>Letter: ____</b></li>
+   <li>A mesh tube put into a narrowed coronary artery to hold it open. <b>Letter: ____</b></li>
+  </ol>
+  <ul class="rlist">
+   <li><b>E</b>Vein</li>
+   <li><b>B</b>Platelets</li>
+   <li><b>U</b>Plasma</li>
+   <li><b>R</b>Red blood cell</li>
+   <li><b>D</b>Statin</li>
+   <li><b>I</b>Capillary</li>
+   <li><b>A</b>White blood cell</li>
+   <li><b>N</b>Stent</li>
+   <li><b>O</b>Artery</li>
+  </ul>
+ </div>
+ <div class="code"><strong>Code (5 letters, in order 1 to 5):</strong><i></i><i></i><i></i><i></i><i></i></div>
+ <h3>Fridge notes</h3>
+ <p class="small">Coronary heart disease happens when layers of fatty material build up inside the coronary arteries, narrowing them. This reduces the flow of blood to the heart muscle, so it gets less oxygen.</p>
+ <div class="ext"><b>Professor's extension.</b> Give one advantage and one disadvantage of statins compared with stents.</div>
+</section>
+
+<!-- STATION 8 -->
+<section class="page">
+ <div class="top"><div><p class="tag">Lock 8 · Plant organisation</p><h2>The Christmas tree</h2><p class="mission">The lab's Christmas tree is wilting. Fill each gap with a word from the bank and write its number. Not every word is used.</p></div><span class="num">8</span></div>
+ <div class="bank"><span><b>1</b>phloem</span><span><b>2</b>root hair cells</span><span><b>3</b>meristem</span><span><b>4</b>xylem</span><span><b>5</b>stomata</span><span><b>6</b>guard cells</span><span><b>7</b>translocation</span><span><b>8</b>transpiration</span><span><b>9</b>palisade mesophyll</span></div>
+ <div class="q"><b class="il">a.</b> Water and mineral ions travel up the trunk from the roots to the needles in the <span class="gap"></span> tissue, which is made of hollow tubes strengthened by lignin. <b>Number: ____</b></div>
+ <div class="q"><b class="il">b.</b> Water vapour diffuses out of the leaves through tiny pores called <span class="gap"></span>. <b>Number: ____</b></div>
+ <div class="q"><b class="il">c.</b> Dissolved sugars made in the leaves are moved around the tree in the phloem. This process is called <span class="gap"></span>. <b>Number: ____</b></div>
+ <div class="q"><b class="il">d.</b> Cells in the <span class="gap"></span> tissue, found at the tips of shoots and roots, are plant stem cells. They can differentiate into any type of plant cell. <b>Number: ____</b></div>
+ <div class="q"><b class="il">e.</b> The loss of water vapour from the leaves is called <span class="gap"></span>. <b>Number: ____</b></div>
+ <div class="code"><strong>Code (5 digits, a to e):</strong><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="ext"><b>Professor's extension.</b> The tree is next to a warm radiator. Give two conditions that increase the rate of transpiration, and explain why the tree is wilting.</div>
+</section>
+
+<!-- RECORD SHEET -->
+<section class="page">
+ <div class="top"><div><p class="tag">Team record sheet</p><h2>BioVault codes</h2></div><div style="text-align:right">Team name<br><span style="display:inline-block;width:62mm;border-bottom:1.5px solid #111;height:8mm"></span></div></div>
+ <table class="rec">
+  <tr><th style="width:12%">Lock</th><th style="width:34%">Challenge</th><th>Code</th><th style="width:16%">Opened ✓</th></tr>
+  <tr><td>1</td><td>Frozen specimen drawer</td><td></td><td></td></tr>
+  <tr><td>2</td><td>The Snow-Scope</td><td></td><td></td></tr>
+  <tr><td>3</td><td>The toy factory line</td><td></td><td></td></tr>
+  <tr><td>4</td><td>The snow globe membrane</td><td></td><td></td></tr>
+  <tr><td>5</td><td>The enzyme kitchen</td><td></td><td></td></tr>
+  <tr><td>6</td><td>Rudolph's heart</td><td></td><td></td></tr>
+  <tr><td>7</td><td>The blood bank</td><td></td><td></td></tr>
+  <tr><td>8</td><td>The Christmas tree</td><td></td><td></td></tr>
+ </table>
+ <p class="small" style="margin-top:3mm">Hints used: &nbsp; ☐ &nbsp; ☐</p>
+ <h3>Decoding grid for the Final Transmission</h3>
+ <p class="small">Once you know the shift, fill in the bottom row: under each code letter, write the letter that is <b>shift</b> places <b>before</b> it in the alphabet (go back round to Z after A). Then use the grid to decode.</p>
+ <p class="small" style="margin:2mm 0 1mm"><b>Code letter</b></p>
+ <div class="grid26 code"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span><span>K</span><span>L</span><span>M</span><span>N</span><span>O</span><span>P</span><span>Q</span><span>R</span><span>S</span><span>T</span><span>U</span><span>V</span><span>W</span><span>X</span><span>Y</span><span>Z</span></div>
+ <p class="small" style="margin:2mm 0 1mm"><b>Real letter</b></p>
+ <div class="grid26"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+ <p class="small" style="margin-top:3mm">Shift = ________ &nbsp; &nbsp; Working:</p>
+ <div style="height:22mm"></div>
+</section>
+
+<!-- FINAL TRANSMISSION x2 -->
+<section class="page">
+ <div class="half" id="ft1"></div>
+ <div class="half" id="ft2"></div>
+</section>
+
+<!-- CYPHER WHEEL -->
+<section class="page">
+ <div class="top"><div><p class="tag">Optional · cut out</p><h2>Cypher wheel</h2><p class="small">Cut out both wheels. Put the small wheel on top of the big one and push a split pin through both centres. To decode with a shift of <i>n</i>: turn the small wheel until the letter <i>n</i> places after A sits under the big wheel's A. Find each code letter on the <b>small</b> wheel and read the real letter on the <b>big</b> wheel.</p></div></div>
+ <svg id="wheel" viewBox="0 0 182 236" style="width:166mm;height:215mm;display:block;margin:0 auto"></svg>
+</section>
+
+<script>
+{
+const ct='ESP YZDP NPWWD YPPO XZCP XTEZNSZYOCTL';
+const ft=`<div class="top"><div><p class="tag">Final Transmission · from Professor Ivy Snowden</p><h2>The cure for Rudolph</h2></div><span class="num">★</span></div>
+<p>Well done for opening the BioVault. I wrote the cure in a <b>Caesar cypher</b>: every letter was moved forward along the alphabet by the same number of places, called the <b>shift</b>.</p>
+<div class="tint"><b>The shift</b> = (number of chambers in the human heart) × (number of identical cells made when one cell divides by mitosis) + (number of types of blood vessel).</div>
+<div class="cipher">${ct.split(' ').map(w=>`<div class="word">${[...w].map(c=>`<span>${c}</span>`).join('')}</div>`).join('')}</div>
+<p class="small">Write the real letter in the box under each code letter. Type the most important word of the cure into the vault screen.</p>`;
+document.getElementById('ft1').innerHTML=ft;document.getElementById('ft2').innerHTML=ft;
+// wheel
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const ring=(cx,cy,R,r,fs,label)=>{let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#fff" stroke="#111" stroke-width=".6"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#111" stroke-width=".4"/>`;
+ for(let i=0;i<26;i++){const a=(i/26)*2*Math.PI-Math.PI/2,b=a-Math.PI/26;
+  s+=`<line x1="${cx+Math.cos(b)*r}" y1="${cy+Math.sin(b)*r}" x2="${cx+Math.cos(b)*R}" y2="${cy+Math.sin(b)*R}" stroke="#111" stroke-width=".3"/>`;
+  const m=(R+r)/2,x=cx+Math.cos(a)*m,y=cy+Math.sin(a)*m;
+  s+=`<text x="${x}" y="${y}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" transform="rotate(${i*360/26} ${x} ${y})">${A[i]}</text>`}
+ s+=`<circle cx="${cx}" cy="${cy}" r="1.2" fill="#111"/><text x="${cx}" y="${cy+9}" font-size="4.2" text-anchor="middle" fill="#c8102e">${label}</text>`;return s};
+document.getElementById('wheel').innerHTML=ring(91,66,64,50,8,'Big wheel: real letters')+ring(91,190,46,33,7,'Small wheel: code letters');
+}
+</script>
+</body>
+</html>
